@@ -85,7 +85,10 @@ pytest
 mypy --strict src/
 
 # Build standalone macOS binaries (CLI + .app bundle + DMG)
-bash scripts/build_macos.sh
+bash scripts/build_macos.sh                      # universal2 — runs on arm64 and Intel (default)
+bash scripts/build_macos.sh --arch arm64         # Apple Silicon only
+bash scripts/build_macos.sh --arch x86_64        # Intel only
+bash scripts/build_macos.sh --arch universal2 --sign "Developer ID Application: Your Name (TEAMID)"
 ```
 
 This produces the following artifacts in `dist/`:
@@ -94,7 +97,7 @@ This produces the following artifacts in `dist/`:
 |----------|---------|
 | `hash-turbo` | CLI binary (onefile, console) |
 | `hash-turbo.app` | GUI app bundle (onedir — fast startup) |
-| `hash-turbo-<version>-macos.dmg` | Distributable DMG |
+| `hash-turbo-<version>-macos-<arch>.dmg` | Distributable DMG (`arch` = `universal2`, `arm64`, or `x86_64`) |
 
 The GUI uses a PyInstaller **onedir** bundle so Qt/PySide6 libraries live permanently inside `hash-turbo.app/Contents/Frameworks/`. This avoids the per-launch extraction to `/tmp` that onefile mode requires, giving near-instant startup.
 

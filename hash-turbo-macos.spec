@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 # macOS-specific PyInstaller spec — produces a .app bundle and standalone CLI binary.
 # Run via: scripts/build_macos.sh
+import os
 import re
 from pathlib import Path
 
@@ -10,6 +11,12 @@ _version_match = re.search(
     re.MULTILINE,
 )
 VERSION = _version_match.group(1) if _version_match else '0.0.0'
+
+# Architecture: read from env var exported by build_macos.sh.
+# Defaults to 'universal2' to match the default build_macos.sh behaviour.
+_target_arch = os.environ.get('HT_TARGET_ARCH', 'universal2')
+# arm64 and universal2 require macOS 11+ (first Apple Silicon release).
+_min_macos = '11.0' if _target_arch in ('arm64', 'universal2') else '10.15'
 
 # Optional: include user-manual PDF if it has been generated
 _pdf = Path('docs/user-manual.pdf')
@@ -64,7 +71,7 @@ exe = EXE(
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
-    target_arch=None,
+    target_arch=_target_arch,
     codesign_identity=None,
     entitlements_file=None,
     icon='assets/icon.icns',
@@ -95,7 +102,7 @@ app = BUNDLE(
         'CFBundlePackageType': 'APPL',
         'CFBundleSignature': '????',
         'NSHighResolutionCapable': True,
-        'LSMinimumSystemVersion': '10.15',
+        'LSMinimumSystemVersion': _min_macos,
         'NSPrincipalClass': 'NSApplication',
         'NSRequiresAquaSystemAppearance': False,  # supports Dark Mode
     },

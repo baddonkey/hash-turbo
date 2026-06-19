@@ -23,7 +23,7 @@ Perform a full release cycle for hash-turbo.
 
 5. **Build platform binaries** — detect the current OS and build accordingly:
 
-   **macOS** — produces `dist/hash-turbo-<version>-macos.dmg`:
+   **macOS** — produces `dist/hash-turbo-<version>-macos-<arch>.dmg` (default arch: `universal2`):
    ```
    bash scripts/build_macos.sh
    ```
@@ -55,13 +55,12 @@ Perform a full release cycle for hash-turbo.
 
 9. **Create a GitHub release** for the tag and upload the platform artifact:
 
-   macOS:
+   macOS — create the release first, then upload via the dedicated script:
    ```
-   xattr -c dist/hash-turbo-<new_version>-macos.dmg
-   gh release create v<new_version> \
-     dist/hash-turbo-<new_version>-macos.dmg \
-     --title "v<new_version>" --generate-notes
+   gh release create v<new_version> --title "v<new_version>" --generate-notes
+   bash scripts/release_macos.sh
    ```
+   `release_macos.sh` handles `xattr -c`, locates the correct DMG for the default `universal2` arch, and calls `gh release upload --clobber`. Pass `--arch arm64` (or `x86_64`) if a non-universal build was produced.
 
    Windows:
    ```
@@ -70,7 +69,7 @@ Perform a full release cycle for hash-turbo.
      --title "v<new_version>" --generate-notes
    ```
 
-   If the release already exists (e.g. created on another platform), use `gh release upload v<new_version> <artifact> --clobber` instead of `gh release create`.
+   If the release already exists (e.g. created on another platform), skip the `gh release create` step and run only the upload command (`release_macos.sh` or `gh release upload --clobber` for Windows).
 
 ## Important
 

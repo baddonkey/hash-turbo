@@ -20,12 +20,23 @@ cd "$REPO_ROOT"
 
 # ── Parse arguments ────────────────────────────────────────────────────────────
 SIGN_IDENTITY=""
+TARGET_ARCH="universal2"
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --sign) SIGN_IDENTITY="$2"; shift 2 ;;
+        --arch) TARGET_ARCH="$2"; shift 2 ;;
         *) echo "Unknown argument: $1"; exit 1 ;;
     esac
 done
+
+case "$TARGET_ARCH" in
+    universal2|arm64|x86_64) ;;
+    *)
+        echo "ERROR: Unknown --arch value: '$TARGET_ARCH'"
+        echo "       Valid values: universal2 (default), arm64, x86_64"
+        exit 1
+        ;;
+esac
 
 # ── Read version ───────────────────────────────────────────────────────────────
 VERSION=$(python3 -c "
@@ -34,7 +45,7 @@ m = re.search(r'__version__\s*=\s*[\"\\']([^\"\\']+)[\"\\']',
               pathlib.Path('src/hash_turbo/__init__.py').read_text())
 print(m.group(1) if m else '0.0.0')
 ")
-echo "Building hash-turbo $VERSION for macOS …"
+echo "Building hash-turbo $VERSION for macOS ($TARGET_ARCH) …"
 
 # ── Generate .icns from bundled PNGs ──────────────────────────────────────────
 ICONSET_DIR="$(mktemp -d)/hash-turbo.iconset"
@@ -55,6 +66,7 @@ iconutil --convert icns --output assets/icon.icns "$ICONSET_DIR"
 echo "  icon.icns generated."
 
 # ── Build with PyInstaller ─────────────────────────────────────────────────────
+export HT_TARGET_ARCH="$TARGET_ARCH"
 pyinstaller \
     --noconfirm \
     --clean \
@@ -78,7 +90,7 @@ sign_item "dist/hash-turbo.app"
 echo "  Code signing done."
 
 # ── Create DMG ────────────────────────────────────────────────────────────────
-DMG_NAME="hash-turbo-${VERSION}-macos.dmg"
+DMG_NAME="hash-turbo-${VERSION}-macos-${TARGET_ARCH}.dmg"
 DMG_STAGING="$(mktemp -d)/dmg-staging"
 mkdir -p "$DMG_STAGING"
 
