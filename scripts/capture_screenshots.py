@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture documentation screenshots of all four hash-turbo GUI views.
+"""Capture dark-mode documentation screenshots of all four GUI views.
 
 Populates each view with realistic sample data (files, hash results,
 verification output, sanitize transforms) before capturing.
@@ -10,7 +10,6 @@ Run from the project root with the venv activated:
 
 from __future__ import annotations
 
-import hashlib
 import os
 import shutil
 import sys
@@ -61,18 +60,6 @@ def _create_sample_dir(base: Path) -> Path:
     return base
 
 
-def _create_hash_file(directory: Path) -> Path:
-    """Generate a real SHA-256 hash file for the sample files."""
-    lines: list[str] = []
-    for child in sorted(directory.iterdir()):
-        if child.is_file() and child.suffix != ".sha256":
-            digest = hashlib.sha256(child.read_bytes()).hexdigest()
-            lines.append(f"{digest} *{child.name}")
-    hash_file = directory / "checksums.sha256"
-    hash_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return hash_file
-
-
 def main() -> None:
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -81,15 +68,13 @@ def main() -> None:
     sample_dir = tmp_dir / "project-files"
     sample_dir.mkdir(parents=True, exist_ok=True)
     _create_sample_dir(sample_dir)
-    hash_file = _create_hash_file(sample_dir)
-
     try:
-        _run_gui(tmp_dir, sample_dir, hash_file)
+        _run_gui(tmp_dir, sample_dir)
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
-def _run_gui(tmp_dir: Path, sample_dir: Path, hash_file: Path) -> None:
+def _run_gui(tmp_dir: Path, sample_dir: Path) -> None:
     QtWebEngineQuick.initialize()  # must be called before QGuiApplication
     app = QGuiApplication(sys.argv)
     app.setApplicationName("hash-turbo")
@@ -114,6 +99,8 @@ def _run_gui(tmp_dir: Path, sample_dir: Path, hash_file: Path) -> None:
     engine = QQmlApplicationEngine()
 
     settings_model = SettingsModel()
+    # Force dark mode without saving it to the user's settings.
+    settings_model._theme = "dark"
     hash_model = HashViewModel()
     verify_model = VerifyViewModel()
     sanitize_model = SanitizeViewModel()
@@ -135,14 +122,13 @@ def _run_gui(tmp_dir: Path, sample_dir: Path, hash_file: Path) -> None:
         sys.exit(1)
 
     root_window = engine.rootObjects()[0]
+    root_window.setProperty("width", 1240)
+    root_window.setProperty("height", 900)
+    hash_file = sample_dir / "checksums.sha256"
 
     # Write a GNU hash file for the sanitize tab to load
     sanitize_input_file = tmp_dir / "gnu-checksums.sha256"
     sanitize_input_file.write_text(GNU_SAMPLE, encoding="utf-8")
-
-    def force_light_theme() -> None:
-        settings_model._theme = "light"
-        settings_model.theme_changed.emit()
 
     def switch_tab(index: int) -> None:
         header = root_window.property("header")
@@ -152,7 +138,10 @@ def _run_gui(tmp_dir: Path, sample_dir: Path, hash_file: Path) -> None:
     def grab(name: str) -> None:
         output_path = SCREENSHOT_DIR / f"{name}.png"
         img = root_window.grabWindow()
-        img.save(str(output_path))
+        if not img.save(str(output_path)):
+            print(f"ERROR: Could not save screenshot: {output_path}", file=sys.stderr)
+            app.exit(1)
+            return
         idx = VIEW_NAMES.index(name) + 1
         print(f"  [{idx}/{len(VIEW_NAMES)}] {output_path.name}")
 
@@ -189,10 +178,8 @@ def _run_gui(tmp_dir: Path, sample_dir: Path, hash_file: Path) -> None:
         switch_tab(0)
         folder_url = QUrl.fromLocalFile(str(sample_dir)).toString()
         hash_model.addFolder(folder_url)
-        output_file = str(tmp_dir / "output" / "checksums.sha256")
-        Path(output_file).parent.mkdir(parents=True, exist_ok=True)
         hash_model.startHash(
-            "sha256", "gnu", True, True, str(sample_dir), output_file,
+            "sha256", "gnu", True, True, str(sample_dir), str(hash_file),
         )
         QTimer.singleShot(100, step_0_hash_wait)
 
@@ -208,6 +195,10 @@ def _run_gui(tmp_dir: Path, sample_dir: Path, hash_file: Path) -> None:
 
     # ── Step 1: Verify tab — load hash file, then verify ───────────────
     def step_1_verify_load() -> None:
+        if not hash_file.is_file():
+            print(f"ERROR: Hash tab did not produce {hash_file}", file=sys.stderr)
+            app.exit(1)
+            return
         switch_tab(1)
         url = QUrl.fromLocalFile(str(hash_file)).toString()
         verify_model.loadFile(url)
@@ -284,11 +275,9 @@ def _run_gui(tmp_dir: Path, sample_dir: Path, hash_file: Path) -> None:
         print(f"Done — {len(VIEW_NAMES)} screenshots saved to {SCREENSHOT_DIR}/")
         app.quit()
 
-    # Kick off: force light theme after QML init, then start capture pipeline
-    QTimer.singleShot(300, force_light_theme)
     QTimer.singleShot(800, step_0_hash_start)
 
-    app.exec()
+    sys.exit(app.exec())
 
 
 if __name__ == "__main__":

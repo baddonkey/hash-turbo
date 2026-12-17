@@ -1,8 +1,6 @@
 # hash-turbo User Manual
 
-> Version 1.0.1
-
-Cross-platform file hash management tool with CLI and PySide6 QML GUI. Generates, stores, verifies, and sanitizes file hashes with support for many algorithms.
+Use hash-turbo to generate and verify file checksums or clean up existing checksum manifests.
 
 ---
 
@@ -26,6 +24,10 @@ Cross-platform file hash management tool with CLI and PySide6 QML GUI. Generates
 ---
 
 ## Quick Start
+
+Install hash-turbo using the [distribution instructions](#distribution). In the desktop app, open **Hash**, choose **Add Folder**, and click **Hash** to create a checksum file. Then open **Verify**, load that checksum file, and click **Verify** to check the files against it.
+
+For the same workflow in a terminal:
 
 ```bash
 # Hash a file
@@ -68,11 +70,11 @@ Run `hash-turbo algorithms` to list all available algorithms at runtime.
 
 ## GUI
 
-The GUI launches automatically when you run `hash-turbo` without a subcommand, or explicitly with `hash-turbo gui`. It uses a Material Design theme with four tabs: **Hash**, **Verify**, **Sanitize**, and **Settings**.
+The GUI opens when you run `hash-turbo` or `hash-turbo gui`. The screenshots below use dark mode. To match them, select **Dark** under **Settings → Appearance → Theme**.
 
 ### Hash View
 
-![Hash View](screenshots/hash-view.png)
+![Dark-mode Hash tab with generated SHA-256 checksums](screenshots/hash-view.png)
 
 The Hash view generates file hashes and writes them to a hash file.
 
@@ -119,7 +121,7 @@ A monospace terminal panel (black background) showing the generated hash entries
 
 ### Verify View
 
-![Verify View](screenshots/verify-view.png)
+![Dark-mode Verify tab with completed verification results](screenshots/verify-view.png)
 
 The Verify view checks file integrity by comparing computed hashes against expected values from a hash file.
 
@@ -176,7 +178,7 @@ A monospace terminal panel showing per-file results with status indicators:
 
 ### Sanitize View
 
-![Sanitize View](screenshots/sanitize-view.png)
+![Dark-mode Sanitize tab showing a manifest converted from GNU to BSD](screenshots/sanitize-view.png)
 
 The Sanitize view transforms hash manifest files — converting between formats, normalizing paths, and cleaning up entries.
 
@@ -231,7 +233,7 @@ A monospace terminal panel (black background) showing the transformed hash entri
 
 ### Settings
 
-![Settings View](screenshots/settings-view.png)
+![Settings tab with the Dark theme selected](screenshots/settings-view.png)
 
 The Settings view configures application defaults. All settings are persisted across sessions.
 
@@ -478,11 +480,10 @@ hash-turbo automatically detects the format when reading hash files. Both GNU an
 
 ## Distribution
 
-hash-turbo is distributed as two standalone executables built with PyInstaller:
+Find the installers and source archives on [GitHub Releases](https://github.com/baddonkey/hash-turbo/releases/latest).
 
-| Binary | Console | Purpose |
-|--------|---------|---------|
-| `hash-turbo` | Yes | CLI usage — full terminal stdin/stdout/stderr support |
-| `hash-turbo-gui` | No | GUI — launches without a console window |
+- **Windows:** Run the MSI installer, then open hash-turbo from the Start menu or run `hash-turbo` from a new terminal.
+- **macOS:** Open the DMG and drag hash-turbo into **Applications**. For terminal access, run **Install CLI Tool.command** from the DMG after installing the app.
+- **Linux:** Extract the release source archive. In that directory, activate a Python 3.11+ virtual environment and run `python -m pip install -e .`. The GUI requires Qt's system libraries for your distribution.
 
-Both binaries bundle the complete Python runtime and all dependencies. No installation required — just download and run.
+The MSI and DMG bundle Python. The `hash-turbo` command supports both the GUI and CLI; there is no separate `hash-turbo-gui` command.
