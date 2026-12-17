@@ -77,6 +77,18 @@ The GUI provides four tabs:
 
 ## Development
 
+For the same locked dependency versions used by CI, run:
+
+```bash
+uv sync --locked --extra dev
+uv run --no-sync pytest
+```
+
+GitHub Actions runs the default test suite on Windows and macOS with Python
+3.11 and 3.13. To run the stress tests in CI, manually dispatch the **Tests**
+workflow with **Also run opt-in stress tests** selected. Dependabot checks
+Python dependencies weekly and updates `uv.lock` through pull requests.
+
 ```bash
 # Run tests
 pytest
