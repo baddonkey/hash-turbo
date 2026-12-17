@@ -1,6 +1,7 @@
 ---
+name: update-docs
 description: "Regenerate all GUI documentation, and screenshots or specific views"
-agent: "screenshot-docs"
+disable-model-invocation: true
 argument-hint: "Which views to capture (e.g. 'all', 'hash', 'verify dark theme')"
 ---
 Capture documentation screenshots of the hash-turbo GUI.

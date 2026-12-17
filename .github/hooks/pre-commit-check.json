@@ -1,10 +1,12 @@
 {
+  "version": 1,
   "hooks": {
-    "PostToolUse": [
+    "postToolUse": [
       {
         "type": "command",
-        "command": "python3 scripts/hook_pre_commit_check.py",
-        "timeout": 60
+        "bash": "python3 scripts/hook_pre_commit_check.py",
+        "powershell": "python scripts\\hook_pre_commit_check.py",
+        "timeoutSec": 60
       }
     ]
   }

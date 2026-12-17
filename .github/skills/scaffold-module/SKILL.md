@@ -1,6 +1,7 @@
 ---
+name: scaffold-module
 description: "Scaffold a new Python module with test file, following src/ layout and hexagonal conventions"
-agent: "senior-python-engineer"
+disable-model-invocation: true
 argument-hint: "Module name and purpose, e.g. 'user_repository — persists user aggregates'"
 ---
 Scaffold a new module in the `src/` package and a matching test file in `tests/`.
