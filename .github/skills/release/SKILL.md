@@ -1,5 +1,7 @@
 ---
+name: release
 description: "Bump version (major/minor/patch), commit, push, build binaries for macOS and Windows, tag and create GitHub release"
+disable-model-invocation: true
 argument-hint: "Bump type: 'major', 'minor', or 'patch' (default: patch)"
 ---
 Perform a full release cycle for hash-turbo.

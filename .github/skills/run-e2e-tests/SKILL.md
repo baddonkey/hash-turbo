@@ -1,5 +1,7 @@
 ---
+name: run-e2e-tests
 description: "Run GUI end-to-end tests with visible windows, optionally including stress tests"
+disable-model-invocation: true
 argument-hint: "Options: 'stress' to include stress tests, 'hash/verify/sanitize/qml' to pick suites"
 ---
 Run the GUI end-to-end tests in **visible mode** so each window renders on screen.
