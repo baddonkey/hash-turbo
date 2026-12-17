@@ -15,6 +15,7 @@ from hash_turbo.core.hasher import Hasher
 from hash_turbo.core.models import (
     Algorithm,
     AlgorithmLike,
+    HashEntry,
     HashFileFormat,
     HashResult,
     VerifyStatus,
@@ -308,10 +309,10 @@ def verify_cmd(
     # Resolve relative entries against --base-dir; default is the manifest
     # directory.  Absolute paths in the manifest are honoured verbatim.
     base = Path(base_dir) if base_dir else hashfile_path.parent
-    computed: dict[str, HashResult] = {}
     has_errors = False
 
-    for entry in entries:
+    def compute(entry: HashEntry) -> HashResult | None:
+        nonlocal has_errors
         entry_path = Path(entry.path)
         file_path = entry_path if entry_path.is_absolute() else base / entry_path
 
@@ -320,28 +321,20 @@ def verify_cmd(
         except OSError as exc:
             click.echo(f"{entry.path}: I/O error — {exc}", err=True)
             has_errors = True
-            continue
+            return None
 
         if not exists:
-            if strict:
-                has_errors = True
-            continue
+            return None
 
         bm = True if binary_only else entry.binary_mode
         try:
-            result = hash_file(hasher, file_path, entry.algorithm, binary_mode=bm)
+            return hash_file(hasher, file_path, entry.algorithm, binary_mode=bm)
         except OSError as exc:
             click.echo(f"{entry.path}: I/O error — {exc}", err=True)
             has_errors = True
-            continue
+            return None
 
-        computed[entry.path] = HashResult(
-            path=entry.path,
-            algorithm=result.algorithm,
-            hex_digest=result.hex_digest,
-        )
-
-    verify_out = Verifier.verify_results(entries, computed)
+    verify_out = Verifier.verify_with_lookup(entries, compute)
 
     for vr in verify_out:
         if vr.status is VerifyStatus.OK:
@@ -414,18 +407,6 @@ def sanitize_cmd(
     hashfile_path = Path(hashfile)
     content = hashfile_path.read_text(encoding="utf-8")
 
-    try:
-        entries = HashFileParser.parse(
-            content, flexible_whitespace=normalize_whitespace,
-        )
-    except ValueError as exc:
-        click.echo(f"Error: {exc}", err=True)
-        sys.exit(2)
-
-    if not entries:
-        click.echo("No hash entries found in file.", err=True)
-        sys.exit(2)
-
     if fmt is None:
         first_line = next(
             (ln.strip() for ln in content.splitlines()
@@ -452,9 +433,17 @@ def sanitize_cmd(
         line_ending=LineEnding(line_ending),
     )
 
-    sanitizer = Sanitizer(options)
-    transformed = sanitizer.transform(entries)
-    result_text = sanitizer.format(transformed)
+    try:
+        transformed, result_text = Sanitizer(options).sanitize(
+            content, flexible_whitespace=normalize_whitespace,
+        )
+    except ValueError as exc:
+        click.echo(f"Error: {exc}", err=True)
+        sys.exit(2)
+
+    if not transformed:
+        click.echo("No hash entries found in file.", err=True)
+        sys.exit(2)
 
     if output_file:
         # Bytes preserve the chosen line-ending sequences exactly and the

@@ -246,6 +246,24 @@ class TestSanitizeLoadAndSave:
         content = out.read_text(encoding="utf-8")
         assert "empty.txt" in content
 
+    def test_invalid_manifest_does_not_overwrite_output(
+        self, sanitize_model: SanitizeViewModel, tmp_path: Path,
+    ) -> None:
+        # Arrange
+        output = tmp_path / "output.sha256"
+        output.write_text(_GNU_SHA256, encoding="utf-8")
+        sanitize_model.outputPath = str(output)
+
+        # Act
+        sanitize_model.transform(
+            "not a manifest", "gnu", "keep", "",
+            "lower", "none", False, False, "lf",
+        )
+
+        # Assert
+        assert "Unrecognized hash file line" in sanitize_model.outputText
+        assert output.read_text(encoding="utf-8") == _GNU_SHA256
+
     def test_default_output_path(
         self, sanitize_model: SanitizeViewModel,
     ) -> None:

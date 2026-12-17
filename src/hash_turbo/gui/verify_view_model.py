@@ -17,6 +17,7 @@ from hash_turbo.core.hash_file import HashFileParser
 from hash_turbo.core.models import HashEntry, VerifyResult, VerifyStatus
 from hash_turbo.gui._view_model_base import ViewModelBase
 from hash_turbo.gui.settings_model import SettingsModel
+from hash_turbo.gui.verify_report import format_verify_report
 from hash_turbo.gui.verify_worker import VerifyWorker
 from hash_turbo.i18n import _
 from hash_turbo.infra.atomic_write import atomic_write_text
@@ -545,35 +546,19 @@ class VerifyViewModel(ViewModelBase):
             hash_file_label = "(pasted content)"
 
         self._report_path = Path(os.path.abspath(output_dir / report_name))
-        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-        lines = [
-            _("hash-turbo verification report"),
-            _("Date: {}").format(timestamp),
-            _("Hash file: {}").format(hash_file_label),
-            "",
-            _("Total: {}  Passed: {}  Failed: {}  Missing: {}  New: {}").format(
-                total, passed, failed, missing, len(new_files),
-            ),
-            "",
-        ]
-
-        for vr in results:
-            if vr.status is VerifyStatus.OK:
-                lines.append(f"  OK      {vr.entry.path}")
-            elif vr.status is VerifyStatus.FAILED:
-                lines.append(f"  FAILED  {vr.entry.path}")
-                lines.append(f"          expected: {vr.entry.expected_hash}")
-            else:
-                lines.append(f"  MISSING {vr.entry.path}")
-
-        if new_files:
-            lines.append("")
-            lines.append(_("New files (no hash entry):"))
-            for nf in new_files:
-                lines.append(f"  NEW     {nf}")
-
+        report = format_verify_report(
+            results,
+            timestamp=datetime.now(timezone.utc),
+            hash_file_label=hash_file_label,
+            total=total,
+            passed=passed,
+            failed=failed,
+            missing=missing,
+            new_files=new_files,
+            translate=_,
+        )
         try:
-            atomic_write_text(self._report_path, "\n".join(lines) + "\n")
+            atomic_write_text(self._report_path, report)
             self._set_prop(
                 "_can_open_report", True, self.can_open_report_changed,
             )

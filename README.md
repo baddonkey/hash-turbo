@@ -42,6 +42,9 @@ hash-turbo hash file.txt --format bsd
 # Verify files against a hash file
 hash-turbo verify checksums.sha256
 
+# Verify a manifest with multiple algorithms for the same file
+hash-turbo verify mixed-checksums.bsd
+
 # Verify a single file inline
 hash-turbo verify file.zip --expect 3a7bd3e2...
 

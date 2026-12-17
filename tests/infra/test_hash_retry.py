@@ -1,4 +1,4 @@
-"""Tests for ``hash_turbo.gui.verify_worker.RetryPolicy`` and friends."""
+"""Tests for file hashing retries and drive recovery."""
 
 from __future__ import annotations
 
@@ -8,11 +8,7 @@ from pathlib import Path
 
 from hash_turbo.core.hasher import Hasher
 from hash_turbo.core.models import Algorithm, HashEntry
-from hash_turbo.gui.verify_worker import (
-    DriveProbe,
-    RetryPolicy,
-    hash_with_retry,
-)
+from hash_turbo.infra.hash_retry import RetryPolicy, hash_with_retry
 
 
 class _OfflineThenOnlineProbe:
