@@ -93,3 +93,24 @@ class TestVerifyAlgorithmHint:
         )
         assert result.exit_code == 0, result.output
         assert "x.bin: OK" in result.output
+
+
+def test_verify_same_path_with_multiple_algorithms_passes_each_entry(
+    runner: CliRunner, tmp_path: Path,
+) -> None:
+    # Arrange
+    content = b"same file, different algorithms"
+    (tmp_path / "data.bin").write_bytes(content)
+    manifest = tmp_path / "manifest.txt"
+    manifest.write_text(
+        f"MD5 (data.bin) = {hashlib.md5(content).hexdigest()}\n"
+        f"SHA256 (data.bin) = {_sha256(content)}\n",
+        encoding="utf-8",
+    )
+
+    # Act
+    result = runner.invoke(main, ["verify", str(manifest)])
+
+    # Assert
+    assert result.exit_code == 0, result.output
+    assert result.output.splitlines() == ["data.bin: OK", "data.bin: OK"]

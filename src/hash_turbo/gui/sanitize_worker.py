@@ -6,7 +6,6 @@ import threading
 
 from PySide6.QtCore import QThread, Signal
 
-from hash_turbo.core.hash_file import HashFileParser
 from hash_turbo.core.models import HashFileFormat
 from hash_turbo.core.sanitizer import (
     HashCase,
@@ -16,7 +15,6 @@ from hash_turbo.core.sanitizer import (
     Sanitizer,
     SortKey,
 )
-from hash_turbo.i18n import _
 
 
 class SanitizeWorker(QThread):
@@ -79,21 +77,11 @@ class SanitizeWorker(QThread):
             line_ending=LineEnding(self._line_ending),
         )
 
-        try:
-            entries = HashFileParser.parse(
-                content, flexible_whitespace=self._normalize_ws,
-            )
-        except ValueError as exc:
-            return _("Error: {}").format(exc), []
-
-        if self._cancel_event.is_set() or not entries:
-            return "", []
-
-        sanitizer = Sanitizer(options)
-        transformed = sanitizer.transform(entries, cancel_event=self._cancel_event)
-
-        if self._cancel_event.is_set():
-            return "", []
+        transformed, output = Sanitizer(options).sanitize(
+            content,
+            flexible_whitespace=self._normalize_ws,
+            cancel_event=self._cancel_event,
+        )
 
         entry_dicts = [
             {
@@ -104,7 +92,6 @@ class SanitizeWorker(QThread):
             for e in transformed
         ]
 
-        output = sanitizer.format(transformed, cancel_event=self._cancel_event)
         return output.rstrip("\n"), entry_dicts
 
 

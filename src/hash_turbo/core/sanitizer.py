@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Sequence
 
+from hash_turbo.core.hash_file import HashFileParser
 from hash_turbo.core.models import HashEntry, HashFileFormat
 from hash_turbo.core.path_key import normalize_path_key
 
@@ -88,6 +89,25 @@ class Sanitizer:
     @property
     def options(self) -> SanitizeOptions:
         return self._options
+
+    def sanitize(
+        self,
+        content: str,
+        *,
+        flexible_whitespace: bool = False,
+        cancel_event: threading.Event | None = None,
+    ) -> tuple[list[HashEntry], str]:
+        """Parse, transform, and format a manifest; discard cancelled results."""
+        entries = HashFileParser.parse(content, flexible_whitespace=flexible_whitespace)
+        if cancel_event is not None and cancel_event.is_set():
+            return [], ""
+        transformed = self.transform(entries, cancel_event=cancel_event)
+        if cancel_event is not None and cancel_event.is_set():
+            return [], ""
+        output = self.format(transformed, cancel_event=cancel_event)
+        if cancel_event is not None and cancel_event.is_set():
+            return [], ""
+        return transformed, output
 
     def transform(
         self,
