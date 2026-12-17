@@ -2,9 +2,10 @@
 
 Generate and verify file checksums, or clean up existing checksum manifests. Use the desktop app for drag and drop or the CLI for scripts.
 
-| Generate checksums | Verify files |
-| --- | --- |
-| [![Hash tab in dark mode showing generated SHA-256 checksums](docs/screenshots/hash-view.png)](docs/screenshots/hash-view.png) | [![Verify tab in dark mode showing verification results](docs/screenshots/verify-view.png)](docs/screenshots/verify-view.png) |
+<p align="center">
+  <a href="docs/screenshots/hash-view.png"><img src="docs/screenshots/hash-view.png" width="48%" alt="Hash tab in dark mode showing generated SHA-256 checksums"></a>
+  <a href="docs/screenshots/verify-view.png"><img src="docs/screenshots/verify-view.png" width="48%" alt="Verify tab in dark mode showing verification results"></a>
+</p>
 
 ## Get started
 
