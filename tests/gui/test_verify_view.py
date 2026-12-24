@@ -165,6 +165,26 @@ class TestVerifyViewModelE2E:
         assert "NEW" in verify_model.resultText
         assert "delta.txt" in verify_model.resultText
 
+    def test_verify_detects_new_files_in_untracked_subfolders(
+        self,
+        qtbot: QtBot,
+        verify_model: VerifyViewModel,
+        populated_dir: Path,
+        hash_file_factory: Callable[..., Path],
+    ) -> None:
+        hash_file = hash_file_factory(populated_dir)
+        nested = populated_dir / "sub" / "deeper"
+        nested.mkdir(parents=True)
+        (nested / "echo.txt").write_text("new nested file", encoding="utf-8")
+        content = hash_file.read_text(encoding="utf-8")
+        verify_model.verify(
+            content, str(hash_file), str(populated_dir), False,
+            str(populated_dir), True, True, True,
+        )
+        _wait_verify_done(qtbot, verify_model)
+        assert "New: 1" in verify_model.logText
+        assert "echo.txt" in verify_model.resultText
+
     def test_verify_excludes_hash_file_from_new_detection(
         self,
         qtbot: QtBot,

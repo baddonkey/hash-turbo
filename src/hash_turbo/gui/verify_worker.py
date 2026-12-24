@@ -145,11 +145,10 @@ class VerifyWorker(QThread):
             self._pool.shutdown(wait=not cancelled)
 
     def _scan_new_files(self) -> None:
-        """Find files in entry directories that have no hash entry."""
+        """Find files anywhere under the base directory that have no hash entry."""
         base_abs = Path(os.path.abspath(self._base_dir))
 
         tracked_normalized: set[str] = set()
-        entry_dirs: set[Path] = set()
         for entry in self._entries:
             entry_path = Path(entry.path)
             if entry_path.is_absolute():
@@ -161,27 +160,26 @@ class VerifyWorker(QThread):
             except ValueError:
                 rel = entry_path
             tracked_normalized.add(str(rel).replace("\\", "/").casefold())
-            entry_dirs.add(abs_path.parent)
 
         found: list[str] = []
-        for directory in entry_dirs:
+        if not base_abs.is_dir():
+            self.new_files = found
+            return
+        for dirpath, dirnames, filenames in os.walk(base_abs):
             if self._cancel_event.is_set():
                 break
-            if not directory.is_dir():
-                continue
-            for child in directory.iterdir():
+            dirnames.sort()
+            for name in filenames:
                 if self._cancel_event.is_set():
                     break
+                child = Path(dirpath, name)
                 if not child.is_file():
                     continue
-                if self._exclude_filter and self._exclude_filter.is_excluded(child.name):
+                if self._exclude_filter and self._exclude_filter.is_excluded(name):
                     continue
-                if os.path.abspath(child).casefold() in self._exclude_paths:
+                if str(child).casefold() in self._exclude_paths:
                     continue
-                try:
-                    rel = Path(os.path.abspath(child)).relative_to(base_abs)
-                except ValueError:
-                    continue
+                rel = child.relative_to(base_abs)
                 if str(rel).replace("\\", "/").casefold() not in tracked_normalized:
                     found.append(str(rel))
 
