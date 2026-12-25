@@ -129,6 +129,51 @@ class HashViewModel(ViewModelBase):
         """Convert a file URL to a local filesystem path."""
         return QUrl(url).toLocalFile()
 
+    @Slot(str, result=str)
+    def defaultBaseDir(self, folder: str) -> str:  # noqa: N802
+        """Return the default base directory for hashing *folder*.
+
+        This is the parent folder, so the hash file can live next to the
+        hashed folder instead of inside it.  It is also where the hash
+        file goes by default, because verification resolves entries
+        relative to the hash file's own directory.  Falls back to
+        *folder* itself when the parent is missing (drive root) or not
+        writable (e.g. a mounted volume).
+        """
+        path = Path(folder)
+        parent = path.parent
+        if parent == path or not os.access(parent, os.W_OK):
+            return path.as_posix()
+        return parent.as_posix()
+
+    @Slot(str, str, result=str)
+    def defaultOutputPath(self, folder: str, algorithm: str) -> str:  # noqa: N802
+        """Return the default hash file path for hashing *folder*.
+
+        Next to the folder the file is named after it, so that hashing
+        sibling folders does not overwrite each other's hash files.
+        """
+        path = Path(folder)
+        base = Path(self.defaultBaseDir(folder))
+        stem = "checksums" if base == path else path.name
+        return (base / f"{stem}.{algorithm}").as_posix()
+
+    @Slot(str, str, str, result=QUrl)
+    def outputDialogFile(  # noqa: N802
+        self, output_file: str, base_dir: str, algorithm: str,
+    ) -> QUrl:
+        """Return the file URL to preselect in the output save dialog."""
+        if output_file:
+            path = Path(output_file)
+        else:
+            path = (Path(base_dir) if base_dir else Path.home()) / f"checksums.{algorithm}"
+        return QUrl.fromLocalFile(os.path.abspath(path))
+
+    @Slot(QUrl, result=QUrl)
+    def parentFolder(self, url: QUrl) -> QUrl:  # noqa: N802
+        """Return the URL of the folder containing the file at *url*."""
+        return QUrl.fromLocalFile(str(Path(url.toLocalFile()).parent))
+
     @Slot("QVariantList")
     def addFiles(self, urls: list[object]) -> None:  # noqa: N802
         """Add files or folders from a QML FileDialog or drop selection.
@@ -341,7 +386,8 @@ class HashViewModel(ViewModelBase):
     # atomic_write_text below.
     _DISPLAY_LINES = 1000
 
-    def _write_sorted_output(self) -> None:
+    def _write_sorted_output(self) -> bool:
+        """Show and save the sorted results; return False if saving failed."""
         self._results.sort(key=lambda item: item[0])
         sorted_lines = [
             self._format_result(self._relativize(r)) for _idx, r in self._results
@@ -370,10 +416,13 @@ class HashViewModel(ViewModelBase):
                 self._set_prop(
                     "_can_open_output", True, self.can_open_output_changed,
                 )
-            except OSError:
+            except OSError as exc:
                 self._set_prop(
                     "_can_open_output", False, self.can_open_output_changed,
                 )
+                self._append_log(f"Error: {self._output_path}: {exc.strerror or exc}")
+                return False
+        return True
 
     # -- Worker signal handlers ------------------------------------------
 
@@ -395,13 +444,14 @@ class HashViewModel(ViewModelBase):
         self._poll_timer.stop()
         self._drain_all()
         self._update_progress_from_worker()
-        self._write_sorted_output()
+        saved = self._write_sorted_output()
         elapsed = time.monotonic() - self._start_time if self._start_time is not None else 0.0
         elapsed_label = _("Completed in {:.2f}s").format(elapsed)
-        self._append_log(
-            _("Done. {} hash(es) written.").format(len(self._results))
-            + "  \u2014  " + elapsed_label
-        )
+        if saved:
+            self._append_log(
+                _("Done. {} hash(es) written.").format(len(self._results))
+                + "  \u2014  " + elapsed_label
+            )
         self._set_prop("_is_hashing", False, self.is_hashing_changed)
         self._set_prop("_progress_visible", False, self.progress_visible_changed)
 

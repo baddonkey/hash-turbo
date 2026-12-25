@@ -248,6 +248,27 @@ class VerifyViewModel(ViewModelBase):
         )
         self._start_verify(opts)
 
+    @staticmethod
+    def _folder_described_by(hash_file: Path, entries: list[HashEntry]) -> str | None:
+        """Return the sibling folder that *hash_file* describes, if any.
+
+        The Hash view stores the hashes of ``photos/`` in ``photos.<algo>``
+        next to that folder.  For such a file, unrelated siblings of the
+        folder must not be reported as new files.
+        """
+        tops: set[str] = set()
+        for entry in entries:
+            top, sep, _rest = entry.path.replace("\\", "/").removeprefix("./").partition("/")
+            if not sep:
+                return None
+            tops.add(top)
+        if len(tops) != 1:
+            return None
+        folder = tops.pop()
+        if folder in ("", "..") or folder.casefold() != hash_file.stem.casefold():
+            return None
+        return folder
+
     def _start_verify(self, opts: VerifyOptions) -> None:
         """Internal implementation that accepts a bundled options object."""
         content = opts.content.strip()
@@ -306,6 +327,10 @@ class VerifyViewModel(ViewModelBase):
         patterns = SettingsModel.load_exclude_patterns()
         exclude_filter = ExcludeFilter(patterns) if patterns else None
 
+        new_files_subdir: str | None = None
+        if opts.hash_file_path and not (opts.custom_base and opts.base_dir):
+            new_files_subdir = self._folder_described_by(Path(opts.hash_file_path), entries)
+
         exclude_paths: list[Path] = []
         if opts.hash_file_path:
             hp = Path(opts.hash_file_path)
@@ -322,6 +347,7 @@ class VerifyViewModel(ViewModelBase):
             binary_only=opts.binary_only,
             exclude_filter=exclude_filter,
             exclude_paths=exclude_paths or None,
+            new_files_subdir=new_files_subdir,
         )
         self._worker.work_finished.connect(self._on_finished)
         self._worker.work_error.connect(self._on_error)

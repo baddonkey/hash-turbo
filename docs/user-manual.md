@@ -86,19 +86,19 @@ Add files to hash using any of these methods:
 - **Add Folder** button — opens a folder picker to add an entire directory
 - **Drag and drop** — drop files or folders onto the drop zone
 
-The drop zone displays the number of pending items and lists their paths. When you add a folder, the **Base dir** field auto-fills with the folder path.
+The drop zone displays the number of pending items and lists their paths. When you add a folder, the **Base dir** field auto-fills with its parent folder.
 
 ##### Options
 
 - **Relative paths** checkbox — when checked, paths in the output hash file are relative to the base directory (default: checked)
-- **Base dir** field — the root directory for computing relative paths; auto-detected from the first added folder
+- **Base dir** field — the root directory for computing relative paths; auto-detected as the parent of the added folder (the folder itself if the parent is not writable)
 - **Recursive** checkbox — scan subdirectories (default: checked)
 
 #### Parameters
 
 - **Algorithm** — select the hash algorithm from the dropdown (default: SHA-256, configurable in Settings)
 - **Format** — choose between GNU and BSD output format (default: GNU, configurable in Settings)
-- **Output** — path to the output hash file; auto-filled as `<base_dir>/checksums.<algorithm>` when a folder is added. Click **…** to browse, or **Open** to open the generated file after hashing.
+- **Output** — path to the output hash file; auto-filled when a folder is added, as `<folder>.<algorithm>` next to that folder, so the folder itself is not modified. If the parent is not writable, `checksums.<algorithm>` inside the folder is used instead. Click **…** to choose another location or file name, or **Open** to open the generated file after hashing.
 
 #### Actions
 
@@ -147,7 +147,7 @@ A read-only monospace text area showing the content of the loaded hash file. For
 #### Parameters
 
 - **Output folder** — directory for verification report output (defaults to the hash file's parent)
-- **Detect new files** — scan for files not listed in the hash file (default: checked)
+- **Detect new files** — scan the base directory for files not listed in the hash file (default: checked). If the hash file is named after the folder it describes (e.g. `photos.sha256` next to `photos/`), only that folder is scanned
 - **Flexible whitespace** — accept tabs and multiple spaces in GNU format entries (default: checked)
 - **Binary mode only** — always hash in binary mode, ignoring the text/binary indicator (default: checked)
 
