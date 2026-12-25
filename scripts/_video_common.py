@@ -10,6 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -36,6 +37,7 @@ if sys.platform == "win32":
 PROJECT_ROOT = _project_root
 OUTPUT_DIR = _project_root / "docs" / "screenshots"
 RECORD_FPS = 30
+VIDEO_THEME = "dark"  # all videos are recorded in dark mode
 
 # ---------------------------------------------------------------------------
 # PySide6 imports (after DLL path is set)
@@ -675,6 +677,27 @@ def assemble_video(
 # ---------------------------------------------------------------------------
 
 
+def use_default_settings() -> None:
+    """Show the app's factory defaults, whatever the user has configured.
+
+    Points the settings store at a file that does not exist, so the user's
+    settings are neither shown nor changed.
+    """
+    from hash_turbo.infra.settings_store import SettingsStore  # noqa: PLC0415
+    path = Path(tempfile.gettempdir()) / f"hash-turbo-docs-{os.getpid()}" / "settings.json"
+    SettingsStore._default_path = classmethod(lambda _cls: path)  # type: ignore[method-assign,assignment]
+
+
+def set_theme(root_window: object, settings_model: object, theme: str = VIDEO_THEME) -> None:
+    """Show *theme* in the app and its selector without saving it to the user's settings."""
+    from PySide6.QtQuick import QQuickItem  # noqa: PLC0415
+    combo = root_window.findChildren(QQuickItem, "themeCombo")[0]  # type: ignore[attr-defined]
+    combo.setProperty("ready", False)  # keeps the selector from writing the setting
+    combo.setProperty("currentIndex", ["system", "light", "dark"].index(theme))
+    settings_model._theme = theme  # type: ignore[attr-defined]
+    settings_model.theme_changed.emit()  # type: ignore[attr-defined]
+
+
 def make_app_and_engine(lang: str = "en") -> tuple[
     QGuiApplication,
     QQmlApplicationEngine,
@@ -684,6 +707,7 @@ def make_app_and_engine(lang: str = "en") -> tuple[
     object,  # sanitizeModel
 ]:
     """Create the QGuiApplication, load Main.qml, and return all view models."""
+    use_default_settings()
     from hash_turbo.i18n import apply_language  # noqa: PLC0415
     apply_language(lang)
 

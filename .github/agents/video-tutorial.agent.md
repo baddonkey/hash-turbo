@@ -16,6 +16,12 @@ You are the video-tutorial recording agent for hash-turbo. Your job is to mainta
 
 Each MP4 contains one audio track (for its language) and five embedded subtitle tracks (en/de/fr/it/rm).
 
+## Recording Rules
+
+- **Dark mode always.** Every video is recorded in dark mode (`VIDEO_THEME` in `_video_common.py`, applied with `_vc.set_theme(root_window, settings_model)`). The settings video starts and ends dark and shows light mode only to demonstrate the theme switch.
+- **One recording at a time.** Parallel recordings make the frame rate uneven and put the picture up to 2 s behind the narration.
+- **Factory defaults.** `make_app_and_engine` calls `use_default_settings()`, so the user's own settings are neither shown nor changed. To switch the theme, use `_vc.set_theme` instead of assigning `settings_model.theme`.
+
 ## Architecture
 
 ### Shared helpers — `scripts/_video_common.py`
@@ -30,6 +36,8 @@ Each MP4 contains one audio track (for its language) and five embedded subtitle 
 - `assemble_video(frame_dir, output, fps, audio_tracks, subtitle_files)` — ffmpeg mux
 - `get_item_frac(root, name)` → `(float, float) | None` — resolve a QML item's center as fraction of window size
 - `RECORD_FPS = 30`, `OUTPUT_DIR = docs/screenshots/`
+
+- `set_theme(root_window, settings_model, theme=VIDEO_THEME)` — switch the theme and its selector without saving it
 
 ### TTS voices (`_LANG_VOICES` in `_video_common.py`)
 
@@ -90,7 +98,7 @@ Every `cursor.move_to(...)` and `QTimer.singleShot(...)` in every step function 
 
 2. **`_record_one_lang` not wired to `_compute_lang_timing`** — if `_record_one_lang` calls `_run_gui` without passing `timing=`, all languages will use English hold times. Always pass the computed `timing` dict.
 
-3. **`custom_base=False` in verify call** — if the hash file contains relative paths (produced by `startHash` with `relative_paths=True`), the verifier must be told the base dir explicitly. Call `verify_model.verify(..., custom_base=True, base_dir=str(_SOURCE_DIR), ...)`.
+3. **Hardcoded output location** — take the base dir and hash file path from `hash_model.defaultBaseDir(...)` and `hash_model.defaultOutputPath(...)`, so the video shows the app's real defaults. Hash a copy of the source folder, because the hash file is written next to it.
 
 4. **Wrong German voice** — must be `de-DE-KatjaNeural` (standard German). Do NOT use `de-CH-LeniNeural` (Swiss German dialect).
 

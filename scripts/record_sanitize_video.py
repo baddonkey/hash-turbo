@@ -56,10 +56,10 @@ _T_AFTER_DONE_MS    = 5_500
 _NARRATION = [
     (   0, "The Sanitize tab lets you reformat and transform existing hash files.", 4_200),
     (4_200, "Load a GNU-format hash file generated from the project source files.", 3_500),
-    (8_200, "The file is loaded. You can see the GNU-format checksums on the left.", 3_000),
+    (8_200, "The file is loaded. You can see the GNU-format checksums in the Input area.", 3_000),
     (11_500, "Set the options: convert to BSD format, POSIX separators, sorted by path.", 4_000),
     (16_000, "Click Transform to apply the selected options to the input.", 3_000),
-    (20_000, "The transformation is complete. BSD-format checksums appear on the right.", 5_000),
+    (20_000, "The transformation is complete. BSD-format checksums appear in the Result area.", 5_000),
 ]
 
 # Translated subtitle text — same order as _NARRATION, same timing.
@@ -67,42 +67,42 @@ _TRANSLATIONS: dict[str, list[str]] = {
     "en": [
         "The Sanitize tab lets you reformat and transform existing hash files.",
         "Load a GNU-format hash file generated from the project source files.",
-        "The file is loaded. You can see the GNU-format checksums on the left.",
+        "The file is loaded. You can see the GNU-format checksums in the Input area.",
         "Set the options: convert to BSD format, POSIX separators, sorted by path.",
         "Click Transform to apply the selected options to the input.",
-        "The transformation is complete. BSD-format checksums appear on the right.",
+        "The transformation is complete. BSD-format checksums appear in the Result area.",
     ],
     "de": [
-        "Der Tab Sanitize ermöglicht das Umformatieren und Transformieren von Hash-Dateien.",
+        "Der Tab Bereinigen ermöglicht das Umformatieren und Transformieren von Hash-Dateien.",
         "Eine GNU-formatierte Hash-Datei aus den Projektquellen laden.",
-        "Die Datei ist geladen. Die GNU-Prüfsummen sind auf der linken Seite sichtbar.",
+        "Die Datei ist geladen. Die GNU-Prüfsummen sind im Bereich Eingabe sichtbar.",
         "Optionen wählen: BSD-Format, POSIX-Trennzeichen, nach Pfad sortiert.",
         "Auf Transformieren klicken, um die gewählten Optionen auf die Eingabe anzuwenden.",
-        "Die Transformation ist abgeschlossen. BSD-Prüfsummen erscheinen auf der rechten Seite.",
+        "Die Transformation ist abgeschlossen. BSD-Prüfsummen erscheinen im Bereich Ergebnis.",
     ],
     "fr": [
-        "L'onglet Sanitize permet de reformater et transformer des fichiers de hachage.",
+        "L'onglet Assainir permet de reformater et transformer des fichiers de hachage.",
         "Charger un fichier de hachage au format GNU généré depuis les sources du projet.",
-        "Le fichier est chargé. Les sommes de contrôle GNU sont visibles à gauche.",
+        "Le fichier est chargé. Les sommes de contrôle GNU sont visibles dans la zone Entrée.",
         "Définir les options : format BSD, séparateurs POSIX, trié par chemin.",
         "Cliquer sur Transformer pour appliquer les options sélectionnées à l'entrée.",
-        "La transformation est terminée. Les sommes de contrôle BSD apparaissent à droite.",
+        "La transformation est terminée. Les sommes de contrôle BSD apparaissent dans la zone Résultat.",
     ],
     "it": [
-        "La scheda Sanitize consente di riformattare e trasformare i file hash esistenti.",
+        "La scheda Normalizza consente di riformattare e trasformare i file hash esistenti.",
         "Caricare un file hash in formato GNU generato dai file sorgente del progetto.",
-        "Il file è caricato. I checksum in formato GNU sono visibili a sinistra.",
+        "Il file è caricato. I checksum in formato GNU sono visibili nell'area Ingresso.",
         "Impostare le opzioni: formato BSD, separatori POSIX, ordinato per percorso.",
         "Cliccare Trasforma per applicare le opzioni selezionate all'input.",
-        "La trasformazione è completata. I checksum in formato BSD appaiono a destra.",
+        "La trasformazione è completata. I checksum in formato BSD appaiono nell'area Risultato.",
     ],
     "rm": [
-        "Il tab Sanitize permetta da reformatar e transformar datotecas da hash existentas.",
+        "Il tab Purifitgar permetta da reformatar e transformar datotecas da hash existentas.",
         "Chargiar in fichier da hash en format GNU generà dals datotecs da funtauna dal project.",
-        "Il fichier è chargià. Las sumaziuns da control GNU èn visiblas a sanester.",
+        "Il fichier è chargià. Las sumaziuns da control GNU èn visiblas en il champ Endataziun.",
         "Fixar las opziuns: format BSD, separaturs POSIX, ordinà tenor il camin.",
-        "Clichar Transform per applitgar las opziuns selecziunadas a l'entrada.",
-        "La transformaziun è cumplida. Las sumaziuns da control BSD apparian a dretg.",
+        "Clichar Transformar per applitgar las opziuns selecziunadas a l'entrada.",
+        "La transformaziun è cumplida. Las sumaziuns da control BSD cumparan en il champ Resultat.",
     ],
 }
 
@@ -340,8 +340,7 @@ def _run_gui(
 
     def step_init() -> None:
         _wall_start[0] = time.perf_counter()
-        settings_model._theme = "light"
-        settings_model.theme_changed.emit()
+        _vc.set_theme(root_window, settings_model)
         switch_tab(2)
         _resolve()
         frame_timer.start()

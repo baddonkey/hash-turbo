@@ -70,7 +70,7 @@ _T_AFTER_VERIFY_DONE_MS = 10_000
 _NARRATION = [
     (   0, "hash-turbo is a cross-platform file hash management tool.", 4_500),
     (4_500, "Add a folder to list its files, then click Hash to compute checksums.", 5_000),
-    (9_500, "Hashing complete. Now switching to the Verify tab.", 3_500),
+    (9_500, "Hashing complete. The hash file is saved next to the folder. Now switching to the Verify tab.", 3_500),
     (13_000, "Load the hash file and click Verify to check file integrity.", 5_000),
     (18_000, "Verification is running — comparing each file against its stored checksum.", 5_000),
     (23_000, "All files passed. Every checksum matched — your data is intact.", 8_000),
@@ -81,7 +81,7 @@ _TRANSLATIONS: dict[str, list[str]] = {
     "en": [
         "hash-turbo is a cross-platform file hash management tool.",
         "Add a folder to list its files, then click Hash to compute checksums.",
-        "Hashing complete. Now switching to the Verify tab.",
+        "Hashing complete. The hash file is saved next to the folder. Now switching to the Verify tab.",
         "Load the hash file and click Verify to check file integrity.",
         "Verification is running — comparing each file against its stored checksum.",
         "All files passed. Every checksum matched — your data is intact.",
@@ -89,7 +89,7 @@ _TRANSLATIONS: dict[str, list[str]] = {
     "de": [
         "hash-turbo ist ein plattformübergreifendes Tool zur Verwaltung von Datei-Prüfsummen.",
         "Ordner hinzufügen, Dateien auflisten, dann Hash klicken, um Prüfsummen zu berechnen.",
-        "Hashing abgeschlossen. Wechsel zum Verifizieren-Tab.",
+        "Hashing abgeschlossen. Die Hash-Datei liegt neben dem Ordner. Wechsel zum Tab Verifizieren.",
         "Hash-Datei laden und Verifizieren klicken, um die Datei-Integrität zu prüfen.",
         "Verifikation läuft — jede Datei wird mit der gespeicherten Prüfsumme verglichen.",
         "Alle Dateien bestanden. Jede Prüfsumme stimmte überein — Ihre Daten sind intakt.",
@@ -97,7 +97,7 @@ _TRANSLATIONS: dict[str, list[str]] = {
     "fr": [
         "hash-turbo est un outil multiplateforme de gestion des sommes de contrôle de fichiers.",
         "Ajoutez un dossier pour lister ses fichiers, puis cliquez sur Hash pour calculer.",
-        "Hachage terminé. Passage à l'onglet Vérifier.",
+        "Hachage terminé. Le fichier de hachage est enregistré à côté du dossier. Passage à l'onglet Vérifier.",
         "Chargez le fichier de hachage et cliquez sur Vérifier pour contrôler l'intégrité.",
         "Vérification en cours — chaque fichier est comparé à sa somme de contrôle enregistrée.",
         "Tous les fichiers ont réussi. Chaque somme correspond — vos données sont intactes.",
@@ -105,7 +105,7 @@ _TRANSLATIONS: dict[str, list[str]] = {
     "it": [
         "hash-turbo è uno strumento multipiattaforma per la gestione degli hash dei file.",
         "Aggiungere una cartella per elencare i file, poi cliccare Hash per calcolare i checksum.",
-        "Hashing completato. Passaggio alla scheda Verifica.",
+        "Hashing completato. Il file hash è salvato accanto alla cartella. Passaggio alla scheda Verifica.",
         "Caricare il file hash e cliccare Verifica per verificare l'integrità dei file.",
         "Verifica in corso — ogni file viene confrontato con il suo checksum memorizzato.",
         "Tutti i file hanno superato il controllo. Ogni checksum corrisponde — i dati sono intatti.",
@@ -113,8 +113,8 @@ _TRANSLATIONS: dict[str, list[str]] = {
     "rm": [
         "hash-turbo è in instrument per la gestiun da hashes da datotecas sin tut las platformas.",
         "Agiuntar in cartulari, vair las datotecas, lura clichar Hash per calcular las sumaziuns.",
-        "Hashing cumplì. Migraziun al tab Verify.",
-        "Chargiar il fichier da hash e clichar Verify per controllar l'integritad da las datotecas.",
+        "Hashing cumplì. La datoteca da hash è memorisada sper l'ordinatur. Midada al tab Verifitgar.",
+        "Chargiar il fichier da hash e clichar Verifitgar per controllar l'integritad da las datotecas.",
         "Verificaziun è en marcha — mintga datoteca vegn cumpareglada cun sia sumaziun stovida.",
         "Tut las datotecas han passà. Mintga sumaziun correspunda — vossas datas èn intactas.",
     ],
@@ -335,8 +335,7 @@ def _run_gui(
 
     def step_init() -> None:
         _wall_start[0] = time.perf_counter()
-        settings_model._theme = "light"
-        settings_model.theme_changed.emit()
+        _vc.set_theme(root_window, settings_model)
         switch_tab(0)
         _resolve_positions()
         frame_timer.start()

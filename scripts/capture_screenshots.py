@@ -53,6 +53,17 @@ GNU_SAMPLE = (
 )
 
 
+def use_default_settings() -> None:
+    """Show the app's factory defaults, whatever the user has configured.
+
+    Points the settings store at a file that does not exist, so the user's
+    settings are neither shown nor changed.
+    """
+    from hash_turbo.infra.settings_store import SettingsStore  # noqa: PLC0415
+    path = Path(tempfile.gettempdir()) / f"hash-turbo-docs-{os.getpid()}" / "settings.json"
+    SettingsStore._default_path = classmethod(lambda _cls: path)  # type: ignore[method-assign,assignment]
+
+
 def _create_sample_dir(base: Path) -> Path:
     """Create a directory with sample files for hashing and verification."""
     for name, content in SAMPLE_FILES.items():
@@ -81,6 +92,8 @@ def _run_gui(tmp_dir: Path, sample_dir: Path) -> None:
     app.setOrganizationName("hash-turbo")
 
     QQuickStyle.setStyle("Material")
+
+    use_default_settings()
 
     # Force English locale before importing view models
     from hash_turbo.i18n import apply_language

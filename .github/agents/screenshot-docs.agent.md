@@ -22,7 +22,7 @@ The main capture script is `scripts/capture_screenshots.py`. It:
 - **Verify tab**: Verifies the hash file with `verify()`, waits for completion, captures pass/fail results
 - **Sanitize tab**: Transforms GNU sample data to BSD format via `transform()`, captures output
 - **Settings tab**: Captures default settings state
-- Forces light theme + English locale for consistent screenshots
+- Forces dark theme + English locale for consistent screenshots
 - Cleans up temp files on exit
 
 Run it: `python scripts/capture_screenshots.py`
@@ -72,10 +72,10 @@ def set_input_text(view_index: int, text: str) -> None:
 
 **Theme override**: The SettingsView ComboBox `onCurrentTextChanged` resets the theme during QML init. Force it AFTER init via a delayed timer:
 ```python
-def force_light_theme():
-    settings_model._theme = "light"
+def force_dark_theme():
+    settings_model._theme = "dark"
     settings_model.theme_changed.emit()
-QTimer.singleShot(300, force_light_theme)
+QTimer.singleShot(300, force_dark_theme)
 ```
 
 ## Tab Switching

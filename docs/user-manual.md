@@ -171,7 +171,7 @@ Shows verification progress with:
 A monospace terminal panel showing per-file results with status indicators:
 
 - `OK` — hash matches
-- `FAIL` — hash mismatch (shows expected vs. computed)
+- `FAILED` — hash mismatch (shows expected vs. computed)
 - `MISSING` — file not found on disk
 - `NEW` — file exists but is not listed in the hash file (when "Detect new files" is enabled)
 

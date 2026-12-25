@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Record a user-manual video demonstrating Settings: dark/light theme toggle.
+"""Record a user-manual video demonstrating Settings: dark/light theme toggle in dark mode.
 
 Workflow:
-  1. Settings tab in light mode — cursor browses the controls
-  2. Click Theme ComboBox → select Dark
-  3. UI re-renders in dark mode — hold for viewer
-  4. Click Theme ComboBox → select Light
-  5. UI returns to light mode — hold before ending
+  1. Settings tab in dark mode — cursor browses the controls
+  2. Click Theme ComboBox → select Light
+  3. UI re-renders in light mode — hold for viewer
+  4. Click Theme ComboBox → select Dark
+  5. UI returns to dark mode — hold before ending
 
 Run from the project root with the venv activated:
     python scripts/record_settings_video.py
@@ -44,61 +44,61 @@ OUTPUT_VIDEO = _vc.OUTPUT_DIR / "user-manual-settings.mp4"
 # Timeline (ms)
 _T_INTRO_MS         = 3_000
 _T_BROWSE_MS        = 3_000
-_T_DARK_HOLD_MS     = 5_000
+_T_LIGHT_HOLD_MS     = 5_000
 _T_BACK_TO_THEME_MS = 2_000
-_T_LIGHT_HOLD_MS    = 10_000
+_T_DARK_FINAL_MS    = 10_000
 
 # Narration
 _NARRATION = [
     (   0, "The Settings tab lets you configure hash-turbo to your preferences.", 4_000),
-    (4_000, "Here you can set the default algorithm, path mode, and output format.", 3_500),
+    (4_000, "Here you can set the default algorithm, path mode, output format, and path separator.", 3_500),
     (7_500, "The Theme setting controls the application colour scheme.", 3_000),
-    (11_000, "Selecting Dark switches the entire interface to a dark colour scheme.", 4_500),
-    (16_000, "Dark mode is active. All views adapt to the selected theme.", 4_500),
-    (21_000, "Switching back to Light mode restores the original bright interface.", 7_000),
+    (11_000, "Selecting Light switches the entire interface to a light colour scheme.", 4_500),
+    (16_000, "Light mode is active. All views adapt to the selected theme.", 4_500),
+    (21_000, "Switching back to Dark mode restores the dark interface.", 7_000),
 ]
 
 # Translated subtitle text — same order as _NARRATION, same timing.
 _TRANSLATIONS: dict[str, list[str]] = {
     "en": [
         "The Settings tab lets you configure hash-turbo to your preferences.",
-        "Here you can set the default algorithm, path mode, and output format.",
+        "Here you can set the default algorithm, path mode, output format, and path separator.",
         "The Theme setting controls the application colour scheme.",
-        "Selecting Dark switches the entire interface to a dark colour scheme.",
-        "Dark mode is active. All views adapt to the selected theme.",
-        "Switching back to Light mode restores the original bright interface.",
+        "Selecting Light switches the entire interface to a light colour scheme.",
+        "Light mode is active. All views adapt to the selected theme.",
+        "Switching back to Dark mode restores the dark interface.",
     ],
     "de": [
         "Der Tab Einstellungen erlaubt die Konfiguration von hash-turbo nach Ihren Wünschen.",
-        "Hier können Sie den Standard-Algorithmus, den Pfadmodus und das Ausgabeformat festlegen.",
-        "Die Theme-Einstellung steuert das Farbschema der Anwendung.",
-        "Die Auswahl von \"dark\" schaltet die gesamte Oberfläche auf ein dunkles Farbschema.",
-        "Der Dunkelmodus ist aktiv. Alle Ansichten passen sich dem gewählten Theme an.",
-        "Das Zurückschalten auf \"light\" stellt die ursprüngliche helle Benutzeroberfläche wieder her.",
+        "Hier können Sie den Standard-Algorithmus, den Pfadmodus, das Ausgabeformat und den Pfadtrenner festlegen.",
+        "Die Einstellung Design steuert das Farbschema der Anwendung.",
+        "Die Auswahl von \"light\" schaltet die gesamte Oberfläche auf ein helles Farbschema.",
+        "Der helle Modus ist aktiv. Alle Ansichten passen sich dem gewählten Design an.",
+        "Das Zurückschalten auf \"dark\" stellt die dunkle Benutzeroberfläche wieder her.",
     ],
     "fr": [
         "L'onglet Paramètres permet de configurer hash-turbo selon vos préférences.",
-        "Ici, vous pouvez définir l'algorithme par défaut, le mode de chemin et le format de sortie.",
+        "Ici, vous pouvez définir l'algorithme par défaut, le mode de chemin, le format de sortie et le séparateur de chemin.",
         "Le paramètre Thème contrôle le schéma de couleurs de l'application.",
-        "Sélectionner \"dark\" bascule toute l'interface vers un schéma de couleurs sombre.",
-        "Le mode sombre est actif. Toutes les vues s'adaptent au thème sélectionné.",
-        "Revenir au mode \"light\" restaure l'interface lumineuse d'origine.",
+        "Sélectionner \"light\" bascule toute l'interface vers un schéma de couleurs clair.",
+        "Le mode clair est actif. Toutes les vues s'adaptent au thème sélectionné.",
+        "Revenir au mode \"dark\" restaure l'interface sombre.",
     ],
     "it": [
         "La scheda Impostazioni consente di configurare hash-turbo secondo le proprie preferenze.",
-        "Qui è possibile impostare l'algoritmo predefinito, la modalità percorso e il formato di output.",
+        "Qui è possibile impostare l'algoritmo predefinito, la modalità percorso, il formato di output e il separatore di percorso.",
         "L'impostazione Tema controlla la combinazione di colori dell'applicazione.",
-        "La selezione di \"dark\" passa tutta l'interfaccia a una combinazione di colori scura.",
-        "La modalità scura è attiva. Tutte le viste si adattano al tema selezionato.",
-        "Tornare alla modalità \"light\" ripristina l'interfaccia originale luminosa.",
+        "La selezione di \"light\" passa tutta l'interfaccia a una combinazione di colori chiara.",
+        "La modalità chiara è attiva. Tutte le viste si adattano al tema selezionato.",
+        "Tornare alla modalità \"dark\" ripristina l'interfaccia scura.",
     ],
     "rm": [
         "Il tab Parameters permetta da configurar hash-turbo tenor vossas preferenzas.",
-        "Qua pudais vus fixar l'algoritmus standard, il modus da via e il format d'output.",
-        "L'agiustament Tema steuera il schema da colurs da l'applicaziun.",
-        "La selecziun da \"dark\" bascola tut l'interfatscha en in schema da colurs stgir.",
-        "Il modus stgir è activ. Tut las vistas s'adatteschan al tema selecziunà.",
-        "Returnar al modus \"light\" restabilescha l'interfatscha originala brillanta.",
+        "Qua pudais vus fixar l'algoritmus standard, il modus da senda, il format d'output ed il separatur da senda.",
+        "L'agiustament Design steuera il schema da colurs da l'applicaziun.",
+        "La selecziun da \"light\" bascola tut l'interfatscha en in schema da colurs cler.",
+        "Il modus cler è activ. Tut las vistas s'adatteschan al design selecziunà.",
+        "Returnar al modus \"dark\" restabilescha l'interfatscha stgira.",
     ],
 }
 
@@ -117,18 +117,18 @@ def _compute_lang_timing(clip_durations: list[float]) -> tuple[dict[str, int], l
     dur = clip_durations
     t_intro     = max(3_000, int(dur[0]) + PAD)
     t_browse    = max(3_000, int(dur[1]) + int(dur[2]) + PAD)  # clips 1+2 overlap browse
-    t_dark_hold = max(5_000, int(dur[3]) + int(dur[4]) + PAD)  # clips 3+4 overlap dark
+    t_light_hold = max(5_000, int(dur[3]) + int(dur[4]) + PAD)  # clips 3+4 overlap light
     t_back      = 2_000
-    t_light     = max(10_000, int(dur[5]) + 1_000)
+    t_dark     = max(10_000, int(dur[5]) + 1_000)
     timing = {
         "t_intro": t_intro, "t_browse": t_browse,
-        "t_dark_hold": t_dark_hold, "t_back": t_back, "t_light": t_light,
+        "t_light_hold": t_light_hold, "t_back": t_back, "t_dark": t_dark,
     }
     d0, d1 = 0, t_intro
     d2 = d1 + int(dur[1]) + 300
-    d3 = t_intro + t_browse           # dark mode switches
+    d3 = t_intro + t_browse           # light mode switches
     d4 = d3 + int(dur[3]) + 300
-    d5 = d3 + t_dark_hold + t_back    # light mode switches
+    d5 = d3 + t_light_hold + t_back    # back to dark mode
     return timing, [d0, d1, d2, d3, d4, d5]
 
 
@@ -204,9 +204,9 @@ def _run_gui(
     """Drive the GUI through the settings workflow; return actual capture fps."""
     T_INTRO     = (timing or {}).get("t_intro",     _T_INTRO_MS)
     T_BROWSE    = (timing or {}).get("t_browse",    _T_BROWSE_MS)
-    T_DARK_HOLD = (timing or {}).get("t_dark_hold", _T_DARK_HOLD_MS)
+    T_LIGHT_HOLD = (timing or {}).get("t_light_hold", _T_LIGHT_HOLD_MS)
     T_BACK      = (timing or {}).get("t_back",      _T_BACK_TO_THEME_MS)
-    T_LIGHT     = (timing or {}).get("t_light",     _T_LIGHT_HOLD_MS)
+    T_DARK     = (timing or {}).get("t_dark",     _T_DARK_FINAL_MS)
 
     app, engine, settings_model, _hm, _vm, _sm = _vc.make_app_and_engine(lang)
     root_window = engine.rootObjects()[0]
@@ -250,13 +250,7 @@ def _run_gui(
             header.setProperty("currentIndex", index)
 
     def set_theme(theme: str) -> None:
-        """Switch the theme and its combo box without saving it to the user's settings."""
-        from PySide6.QtQuick import QQuickItem  # noqa: PLC0415
-        combo = root_window.findChildren(QQuickItem, "themeCombo")[0]
-        combo.setProperty("ready", False)  # keeps the combo from writing the setting
-        combo.setProperty("currentIndex", ["system", "light", "dark"].index(theme))
-        settings_model._theme = theme
-        settings_model.theme_changed.emit()
+        _vc.set_theme(root_window, settings_model, theme)
 
     def log(msg: str) -> None:
         print(f"  [{_ms() / 1000:6.1f}s] {msg}")
@@ -277,11 +271,11 @@ def _run_gui(
 
     def step_init() -> None:
         _wall_start[0] = time.perf_counter()
-        set_theme("light")
+        set_theme("dark")
         switch_tab(3)
         _resolve()
         frame_timer.start()
-        log("Recording started — Settings tab (light mode)")
+        log("Recording started — Settings tab (dark mode)")
         t0 = _ms()
         cursor.move_to(t0 + 600,             _POS_DEFAULTS_GROUP)
         cursor.move_to(t0 + T_INTRO * 0.55,  pos["themeCombo"])
@@ -293,31 +287,31 @@ def _run_gui(
         cursor.move_to(t0 + 500,               _POS_DEFAULTS_GROUP)
         cursor.move_to(t0 + T_BROWSE * 0.4,   _POS_EXCLUDE_GROUP)
         cursor.move_to(t0 + T_BROWSE * 0.75,  pos["themeCombo"])
-        QTimer.singleShot(T_BROWSE, step_switch_dark)
+        QTimer.singleShot(T_BROWSE, step_switch_light)
 
-    def step_switch_dark() -> None:
-        log("Switching to dark mode…")
-        set_theme("dark")
+    def step_switch_light() -> None:
+        log("Switching to light mode…")
+        set_theme("light")
         t0 = _ms()
         cursor.move_to(t0 + 700,                pos["themeCombo"])
-        cursor.move_to(t0 + T_DARK_HOLD * 0.4, _POS_DEFAULTS_GROUP)
-        cursor.move_to(t0 + T_DARK_HOLD * 0.7, _POS_EXCLUDE_GROUP)
-        cursor.move_to(t0 + T_DARK_HOLD * 0.9, pos["themeCombo"])
-        QTimer.singleShot(T_DARK_HOLD, step_back_to_theme)
+        cursor.move_to(t0 + T_LIGHT_HOLD * 0.4, _POS_DEFAULTS_GROUP)
+        cursor.move_to(t0 + T_LIGHT_HOLD * 0.7, _POS_EXCLUDE_GROUP)
+        cursor.move_to(t0 + T_LIGHT_HOLD * 0.9, pos["themeCombo"])
+        QTimer.singleShot(T_LIGHT_HOLD, step_back_to_theme)
 
     def step_back_to_theme() -> None:
         log("Moving back to Theme combo…")
         t0 = _ms()
         cursor.move_to(t0 + T_BACK * 0.65, pos["themeCombo"])
-        QTimer.singleShot(T_BACK, step_switch_light)
+        QTimer.singleShot(T_BACK, step_switch_dark)
 
-    def step_switch_light() -> None:
-        log("Switching back to light mode…")
-        set_theme("light")
+    def step_switch_dark() -> None:
+        log("Switching back to dark mode…")
+        set_theme("dark")
         t0 = _ms()
         cursor.move_to(t0 + 700,            pos["themeCombo"])
-        cursor.move_to(t0 + T_LIGHT * 0.5, _POS_DEFAULTS_GROUP)
-        QTimer.singleShot(T_LIGHT, step_done)
+        cursor.move_to(t0 + T_DARK * 0.5, _POS_DEFAULTS_GROUP)
+        QTimer.singleShot(T_DARK, step_done)
 
     def step_done() -> None:
         recording[0] = False
