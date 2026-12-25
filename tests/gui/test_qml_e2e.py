@@ -166,14 +166,14 @@ class TestQmlHashOutputDefaults:
             (tmp_path / name).mkdir()
 
         hash_model.addFolder(_folder_url(tmp_path / "one"))
-        assert base_field.property("text") == tmp_path.as_posix()
-        assert output_field.property("text") == (tmp_path / "one.sha256").as_posix()
+        assert base_field.property("text") == str(tmp_path)
+        assert output_field.property("text") == str(tmp_path / "one.sha256")
 
         algo_combo.setProperty("currentIndex", 2)
-        assert output_field.property("text") == (tmp_path / "one.md5").as_posix()
+        assert output_field.property("text") == str(tmp_path / "one.md5")
 
         hash_model.addFolder(_folder_url(tmp_path / "two"))
-        assert output_field.property("text") == (tmp_path / "two.md5").as_posix()
+        assert output_field.property("text") == str(tmp_path / "two.md5")
 
         output_field.setProperty("text", "/custom/out.md5")
         hash_model.addFolder(_folder_url(tmp_path / "three"))

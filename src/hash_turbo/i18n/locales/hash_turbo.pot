@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-25 01:02+0100\n"
+"POT-Creation-Date: 2026-12-25 02:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,65 +17,65 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: src/hash_turbo/gui/hash_view_model.py:209
-#: src/hash_turbo/gui/hash_view_model.py:382
+#: src/hash_turbo/gui/hash_view_model.py:259
+#: src/hash_turbo/gui/hash_view_model.py:439
 msgid "Scanning files…"
 msgstr ""
 
-#: src/hash_turbo/gui/hash_view_model.py:298
-#: src/hash_turbo/gui/hash_view_model.py:389
+#: src/hash_turbo/gui/hash_view_model.py:349
+#: src/hash_turbo/gui/hash_view_model.py:447
 #, python-brace-format
 msgid "Hashing: {} / {} files"
 msgstr ""
 
-#: src/hash_turbo/gui/hash_view_model.py:354
+#: src/hash_turbo/gui/hash_view_model.py:407
 #, python-brace-format
 msgid "… ({} more lines hidden — see output file) …"
 msgstr ""
 
-#: src/hash_turbo/gui/hash_view_model.py:384
+#: src/hash_turbo/gui/hash_view_model.py:441
 msgid "Scanning directory…"
 msgstr ""
 
-#: src/hash_turbo/gui/hash_view_model.py:392
+#: src/hash_turbo/gui/hash_view_model.py:450
 #, python-brace-format
 msgid "Found {} file(s). Hashing…"
 msgstr ""
 
-#: src/hash_turbo/gui/hash_view_model.py:400
-#: src/hash_turbo/gui/sanitize_view_model.py:225
-#: src/hash_turbo/gui/verify_view_model.py:513
+#: src/hash_turbo/gui/hash_view_model.py:459
+#: src/hash_turbo/gui/sanitize_view_model.py:227
+#: src/hash_turbo/gui/verify_view_model.py:545
 #, python-brace-format
 msgid "Completed in {:.2f}s"
 msgstr ""
 
-#: src/hash_turbo/gui/hash_view_model.py:402
+#: src/hash_turbo/gui/hash_view_model.py:462
 #, python-brace-format
 msgid "Done. {} hash(es) written."
 msgstr ""
 
-#: src/hash_turbo/gui/hash_view_model.py:413
+#: src/hash_turbo/gui/hash_view_model.py:474
 #, python-brace-format
 msgid "Cancelled. {} file(s) completed."
 msgstr ""
 
-#: src/hash_turbo/gui/sanitize_view_model.py:228
+#: src/hash_turbo/gui/sanitize_view_model.py:230
 #, python-brace-format
 msgid "Done. {} entries."
 msgstr ""
 
-#: src/hash_turbo/gui/sanitize_view_model.py:233
-#: src/hash_turbo/gui/sanitize_view_model.py:234
-#: src/hash_turbo/gui/verify_view_model.py:527
+#: src/hash_turbo/gui/sanitize_view_model.py:236
+#: src/hash_turbo/gui/sanitize_view_model.py:237
+#: src/hash_turbo/gui/verify_view_model.py:560
 #, python-brace-format
 msgid "Error: {}"
 msgstr ""
 
-#: src/hash_turbo/gui/sanitize_view_model.py:238
+#: src/hash_turbo/gui/sanitize_view_model.py:242
 msgid "Cancelled."
 msgstr ""
 
-#: src/hash_turbo/gui/sanitize_view_model.py:278
+#: src/hash_turbo/gui/sanitize_view_model.py:282
 #, python-brace-format
 msgid "Error: could not write to {}"
 msgstr ""
@@ -107,56 +107,56 @@ msgstr ""
 msgid "New-file scan incomplete, could not read:"
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:263
+#: src/hash_turbo/gui/verify_view_model.py:284
 msgid "Error: could not parse hash entries"
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:295
-#: src/hash_turbo/gui/verify_view_model.py:417
+#: src/hash_turbo/gui/verify_view_model.py:316
+#: src/hash_turbo/gui/verify_view_model.py:445
 #, python-brace-format
 msgid "Verifying… {} / {} files"
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:303
+#: src/hash_turbo/gui/verify_view_model.py:324
 #, python-brace-format
 msgid "Verifying {} hash(es) against {}…"
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:342
+#: src/hash_turbo/gui/verify_view_model.py:368
 #, python-brace-format
 msgid "Cancelled. {} file(s) verified."
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:404
+#: src/hash_turbo/gui/verify_view_model.py:432
 msgid "Detecting new files…"
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:412
+#: src/hash_turbo/gui/verify_view_model.py:440
 #, python-brace-format
 msgid "Verified {}/{}. Scanning for new files…"
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:419
+#: src/hash_turbo/gui/verify_view_model.py:447
 #, python-brace-format
 msgid "{} passed"
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:421
+#: src/hash_turbo/gui/verify_view_model.py:449
 #, python-brace-format
 msgid "{} failed"
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:423
+#: src/hash_turbo/gui/verify_view_model.py:451
 #, python-brace-format
 msgid "{} missing"
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:504
+#: src/hash_turbo/gui/verify_view_model.py:536
 #, python-brace-format
 msgid "Warning: new-file scan incomplete, {} folder(s) could not be read:"
 msgstr ""
 
-#: src/hash_turbo/gui/verify_view_model.py:515
+#: src/hash_turbo/gui/verify_view_model.py:547
 #, python-brace-format
 msgid "Done. Passed: {}  Failed: {}  Missing: {}  New: {}"
 msgstr ""
@@ -474,6 +474,11 @@ msgstr ""
 
 #: QML
 msgid "Path Mode:"
+msgstr ""
+
+
+#: QML
+msgid "Path separator"
 msgstr ""
 
 

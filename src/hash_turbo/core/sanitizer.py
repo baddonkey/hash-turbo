@@ -20,6 +20,26 @@ class PathSeparator(Enum):
     POSIX = "posix"
     WINDOWS = "windows"
 
+    def apply(self, path: str) -> str:
+        """Return *path*, which may use either separator, in this style."""
+        if self is PathSeparator.POSIX:
+            return path.replace("\\", "/")
+        if self is PathSeparator.WINDOWS:
+            return path.replace("/", "\\")
+        return path
+
+    def from_native(self, path: str, native: str = os.sep) -> str:
+        """Return *path* from the local filesystem in this style.
+
+        Only the *native* separator is converted: on macOS and Linux a
+        backslash is an ordinary file name character and must survive.
+        """
+        if self is PathSeparator.POSIX:
+            return path.replace(native, "/")
+        if self is PathSeparator.WINDOWS:
+            return path.replace(native, "\\")
+        return path
+
 
 class HashCase(Enum):
     """Hash digest casing."""
@@ -165,11 +185,7 @@ class Sanitizer:
         result: list[HashEntry] = []
         sep = self._options.path_separator
         for e in entries:
-            if sep is PathSeparator.POSIX:
-                path = e.path.replace("\\", "/")
-            else:
-                path = e.path.replace("/", "\\")
-            result.append(HashEntry(path=path, algorithm=e.algorithm, expected_hash=e.expected_hash, binary_mode=e.binary_mode))
+            result.append(HashEntry(path=sep.apply(e.path), algorithm=e.algorithm, expected_hash=e.expected_hash, binary_mode=e.binary_mode))
         return result
 
     def _strip_prefix(self, entries: list[HashEntry]) -> list[HashEntry]:

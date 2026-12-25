@@ -15,6 +15,7 @@ from hash_turbo.core.exclude_filter import ExcludeFilter
 from hash_turbo.core.hasher import Hasher
 from hash_turbo.core.models import HashEntry, VerifyResult, VerifyStatus
 from hash_turbo.core.verifier import Verifier
+from hash_turbo.infra.entry_path import resolve_entry_path
 from hash_turbo.infra.hash_retry import DriveProbe, RetryPolicy, hash_with_retry
 from hash_turbo.infra.work_pool import WorkPool
 
@@ -106,8 +107,8 @@ class VerifyWorker(QThread):
         base_resolved = self._base_dir.resolve()
 
         def _verify_one(entry: HashEntry) -> VerifyResult:
-            file_path = self._base_dir / entry.path
             try:
+                file_path = resolve_entry_path(self._base_dir, entry.path)
                 resolved = file_path.resolve()
             except OSError:
                 return VerifyResult(entry=entry, status=VerifyStatus.MISSING)
@@ -164,10 +165,7 @@ class VerifyWorker(QThread):
         tracked_normalized: set[str] = set()
         for entry in self._entries:
             entry_path = Path(entry.path)
-            if entry_path.is_absolute():
-                abs_path = Path(os.path.abspath(entry_path))
-            else:
-                abs_path = Path(os.path.abspath(self._base_dir / entry_path))
+            abs_path = Path(os.path.abspath(resolve_entry_path(self._base_dir, entry.path)))
             try:
                 rel = abs_path.relative_to(base_abs)
             except ValueError:

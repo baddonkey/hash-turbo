@@ -353,6 +353,23 @@ Page {
                                 }
                             }
                         }
+                        Label {
+                            text: qsTr("Path separator")
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                        ComboBox {
+                            id: sepCombo
+                            objectName: "hashSepCombo"
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 38
+                            model: [
+                                { text: "POSIX (/)", value: "posix" },
+                                { text: "Windows (\\)", value: "windows" }
+                            ]
+                            textRole: "text"
+                            valueRole: "value"
+                            currentIndex: settingsModel.pathSeparator === "windows" ? 1 : 0
+                        }
                     }
 
                     // Output file
@@ -431,7 +448,8 @@ Page {
                                     recursiveCheck.checked,
                                     relativeCheck.checked,
                                     baseDirField.text,
-                                    outputField.text
+                                    outputField.text,
+                                    sepCombo.currentValue
                                 )
                             }
                         }

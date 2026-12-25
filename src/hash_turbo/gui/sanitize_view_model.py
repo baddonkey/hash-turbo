@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 from threading import Thread
 
-from PySide6.QtCore import QObject, QUrl, Property, Signal, Slot
+from PySide6.QtCore import QDir, QObject, QUrl, Property, Signal, Slot
 from PySide6.QtGui import QDesktopServices
 
 from hash_turbo.gui._view_model_base import ViewModelBase
@@ -101,12 +101,12 @@ class SanitizeViewModel(ViewModelBase):
     @Slot(str, result=str)
     def urlToPath(self, url: str) -> str:  # noqa: N802
         """Convert a file URL to a local filesystem path."""
-        return QUrl(url).toLocalFile()
+        return QDir.toNativeSeparators(QUrl(url).toLocalFile())
 
     @Slot(str)
     def loadFile(self, url: str) -> None:  # noqa: N802
         """Load a file asynchronously; emits fileLoaded(content, path) when done."""
-        local_path = QUrl(url).toLocalFile()
+        local_path = QDir.toNativeSeparators(QUrl(url).toLocalFile())
         if not local_path:
             return
         self._load_from_path(local_path)

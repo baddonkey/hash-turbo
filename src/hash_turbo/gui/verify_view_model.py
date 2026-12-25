@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import os
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Thread
 
-from PySide6.QtCore import QObject, QTimer, QUrl, Property, Signal, Slot
+from PySide6.QtCore import QDir, QObject, QTimer, QUrl, Property, Signal, Slot
 from PySide6.QtGui import QDesktopServices
 
 from hash_turbo.core.exclude_filter import ExcludeFilter
@@ -170,7 +170,7 @@ class VerifyViewModel(ViewModelBase):
     @Slot(str, result=str)
     def urlToPath(self, url: str) -> str:  # noqa: N802
         """Convert a file URL to a local filesystem path."""
-        return QUrl(url).toLocalFile()
+        return QDir.toNativeSeparators(QUrl(url).toLocalFile())
 
     @Slot(str, result=str)
     def parentDir(self, path: str) -> str:  # noqa: N802
@@ -184,7 +184,7 @@ class VerifyViewModel(ViewModelBase):
         Returns an empty string immediately — callers should connect to
         ``fileLoaded`` to receive the content once I/O finishes.
         """
-        local_path = QUrl(url).toLocalFile()
+        local_path = QDir.toNativeSeparators(QUrl(url).toLocalFile())
         if not local_path or not Path(local_path).is_file():
             return ""
         self._hash_file_path = local_path
@@ -460,7 +460,10 @@ class VerifyViewModel(ViewModelBase):
 
     def _accumulate(self, batch: list[tuple[int, VerifyResult]]) -> None:
         lines: list[str] = []
-        for index, vr in batch:
+        for index, result in batch:
+            # Show native separators, whichever the hash file uses.
+            path = QDir.toNativeSeparators(result.entry.path)
+            vr = replace(result, entry=replace(result.entry, path=path))
             self._verify_results.append((index, vr))
             if vr.status is VerifyStatus.OK:
                 self._passed += 1

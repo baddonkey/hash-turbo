@@ -6,6 +6,7 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from hash_turbo.core.exclude_filter import ExcludeFilter
 from hash_turbo.core.models import Algorithm
+from hash_turbo.core.sanitizer import PathSeparator
 from hash_turbo.i18n import available_languages, current_language, set_language
 from hash_turbo.infra.settings_store import SettingsStore
 
@@ -16,6 +17,7 @@ class SettingsModel(QObject):
     default_algorithm_changed = Signal()
     path_mode_changed = Signal()
     output_format_changed = Signal()
+    path_separator_changed = Signal()
     theme_changed = Signal()
     language_changed = Signal()
     retranslate_requested = Signal()
@@ -29,6 +31,9 @@ class SettingsModel(QObject):
         )
         self._path_mode = str(self._settings.value("path_mode", "relative"))
         self._output_format = str(self._settings.value("output_format", "gnu"))
+        self._path_separator = str(
+            self._settings.value("path_separator", PathSeparator.POSIX.value)
+        )
         self._theme = str(self._settings.value("theme", "system"))
         self._language = current_language()
         default_text = "\n".join(ExcludeFilter.USER_DEFAULT_PATTERNS)
@@ -80,6 +85,21 @@ class SettingsModel(QObject):
 
     outputFormat = Property(  # noqa: N815
         str, _get_output_format, _set_output_format, notify=output_format_changed,
+    )
+
+    # -- pathSeparator ---------------------------------------------------
+
+    def _get_path_separator(self) -> str:
+        return self._path_separator
+
+    def _set_path_separator(self, value: str) -> None:
+        if self._path_separator != value:
+            self._path_separator = value
+            self._settings.set_value("path_separator", value)
+            self.path_separator_changed.emit()
+
+    pathSeparator = Property(  # noqa: N815
+        str, _get_path_separator, _set_path_separator, notify=path_separator_changed,
     )
 
     # -- theme -----------------------------------------------------------
