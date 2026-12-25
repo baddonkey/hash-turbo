@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import os
 import time
+from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer, QUrl, Property, Signal, Slot
+from PySide6.QtCore import QDir, QObject, QTimer, QUrl, Property, Signal, Slot
 from PySide6.QtGui import QDesktopServices
 
 from hash_turbo.core.exclude_filter import ExcludeFilter
 from hash_turbo.core.hash_file import HashFileFormatter
 from hash_turbo.core.models import Algorithm, HashFileFormat, HashResult
+from hash_turbo.core.sanitizer import PathSeparator
 from hash_turbo.gui._view_model_base import ViewModelBase
 from hash_turbo.gui.hash_worker import HashWorker
 from hash_turbo.gui.settings_model import SettingsModel
@@ -46,6 +48,7 @@ class HashViewModel(ViewModelBase):
         self._cached_base: str | None = None
         self._worker: HashWorker | None = None
         self._current_format: HashFileFormat = HashFileFormat.GNU
+        self._path_separator = PathSeparator.POSIX
 
         self._pending_count = 0
         self._pending_display = ""
@@ -126,8 +129,8 @@ class HashViewModel(ViewModelBase):
 
     @Slot(str, result=str)
     def urlToPath(self, url: str) -> str:  # noqa: N802
-        """Convert a file URL to a local filesystem path."""
-        return QUrl(url).toLocalFile()
+        """Convert a file URL to a local path with native separators."""
+        return QDir.toNativeSeparators(QUrl(url).toLocalFile())
 
     @Slot(str, result=str)
     def defaultBaseDir(self, folder: str) -> str:  # noqa: N802
@@ -143,8 +146,8 @@ class HashViewModel(ViewModelBase):
         path = Path(folder)
         parent = path.parent
         if parent == path or not os.access(parent, os.W_OK):
-            return path.as_posix()
-        return parent.as_posix()
+            return str(path)
+        return str(parent)
 
     @Slot(str, str, result=str)
     def defaultOutputPath(self, folder: str, algorithm: str) -> str:  # noqa: N802
@@ -156,7 +159,7 @@ class HashViewModel(ViewModelBase):
         path = Path(folder)
         base = Path(self.defaultBaseDir(folder))
         stem = "checksums" if base == path else path.name
-        return (base / f"{stem}.{algorithm}").as_posix()
+        return str(base / f"{stem}.{algorithm}")
 
     @Slot(str, str, str, result=QUrl)
     def outputDialogFile(  # noqa: N802
@@ -185,7 +188,7 @@ class HashViewModel(ViewModelBase):
         for url in urls:
             # drop.urls delivers QUrl objects; FileDialog delivers strings
             qurl = url if isinstance(url, QUrl) else QUrl(str(url))
-            path = qurl.toLocalFile()
+            path = QDir.toNativeSeparators(qurl.toLocalFile())
             if not path:
                 continue
             p = Path(path)
@@ -206,13 +209,13 @@ class HashViewModel(ViewModelBase):
     @Slot(str)
     def addFolder(self, url: str) -> None:  # noqa: N802
         """Replace pending items with a single folder."""
-        path = QUrl(url).toLocalFile()
+        path = QDir.toNativeSeparators(QUrl(url).toLocalFile())
         if path:
             self._pending = [path]
             self._update_pending()
             self.folderSelected.emit(path)
 
-    @Slot(str, str, bool, bool, str, str)
+    @Slot(str, str, bool, bool, str, str, str)
     def startHash(  # noqa: N802
         self,
         algorithm: str,
@@ -221,6 +224,7 @@ class HashViewModel(ViewModelBase):
         relative_paths: bool,
         base_dir: str,
         output_file: str,
+        path_separator: str = PathSeparator.POSIX.value,
     ) -> None:
         """Start hashing pending files."""
         if not self._pending or self._is_hashing:
@@ -228,6 +232,7 @@ class HashViewModel(ViewModelBase):
 
         algo = Algorithm.from_str(algorithm)
         self._current_format = HashFileFormat(fmt)
+        self._path_separator = PathSeparator(path_separator)
         self._output_path = output_file
 
         # Cache base dir for relativization
@@ -317,6 +322,7 @@ class HashViewModel(ViewModelBase):
         )
 
     def _format_result(self, result: HashResult) -> str:
+        result = replace(result, path=self._path_separator.from_native(result.path))
         if self._current_format is HashFileFormat.BSD:
             return HashFileFormatter.format_bsd(result)
         return HashFileFormatter.format_gnu(result)

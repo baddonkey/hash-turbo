@@ -84,6 +84,7 @@ $ hash-turbo hash src/ -r -o checksums.sha256
 - `--format` option: `gnu` (default, `<hash>  <path>`), `bsd` (`SHA256 (file) = <hash>`), or `json`
 - `--path-mode`: `relative` (default) or `absolute`
   - Relative paths are computed from the hash file's location or a `--base-dir`
+- `--separator`: `posix` (default) or `windows`
 - Hash file extension is configurable — defaults to `.<algorithm>` (e.g., `.sha256`), overridden by the output filename if given
 
 ### F4 — Hash Verification
@@ -97,6 +98,7 @@ file2.txt: FAILED
 ```
 
 - Read hash files in both GNU and BSD formats (auto-detect)
+- Find files whether the hash file uses `/` or `\`, on every platform
 - `--strict` flag: fail on missing files (default: warn and continue)
 - Exit codes: `0` = all OK, `1` = mismatch or missing file
 - `--quiet` / `-q`: only show failures
@@ -156,6 +158,7 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 - Drag-and-drop or file picker for single/multiple files and folders
 - Algorithm selector (dropdown)
 - Format selector (GNU / BSD)
+- Path separator selector (POSIX / Windows) for the paths written to the hash file
 - Recursive checkbox (checked by default) — controls whether subdirectories are scanned
 - Relative paths checkbox with configurable base directory
 - Output file field for writing results to a hash file (auto-filled from folder selection as `<parent>/<folder>.<algorithm>`, next to the hashed folder so its contents stay untouched); browse button opens a save dialog with location and name prefilled
@@ -170,6 +173,7 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 - Read-only input preview (monospace) showing loaded hash entries (first 200 lines for large files)
 - Custom base directory override for resolving file paths
 - New-file detection covers the whole base directory; for a hash file named after the sibling folder it describes (`photos.sha256` for `photos/`), only that folder
+- Entries are found whether the hash file uses `/` or `\`
 - Options: output folder, detect new files, flexible whitespace, binary mode only
 - Visual pass/fail indicators per file (OK, FAIL, MISSING, NEW)
 - Progress bar with percentage during verification
@@ -190,9 +194,10 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 - Default algorithm
 - Default path mode (relative/absolute)
 - Default output format (GNU/BSD/JSON)
+- Default path separator (POSIX/Windows, default: POSIX); path fields, labels and verification results always use the native separator
 - Theme (system/light/dark)
 - Language selector (EN, DE, FR, IT, Rumantsch) — translations via gettext `.po`/`.mo` files
-- Exclude patterns: one pattern per line; supports fnmatch globs and `re:`-prefixed regex (e.g., `Thumbs.db`, `re:^\..+`). Persisted via QSettings across sessions. Defaults: `Thumbs.db`, `re:^\..+` (hidden files).
+- Exclude patterns: one pattern per line; supports fnmatch globs and `re:`-prefixed regex (e.g., `Thumbs.db`, `re:^\..+`). Persisted across sessions in a JSON settings file. Defaults: `Thumbs.db`, `re:^\..+` (hidden files).
 
 **Application Icon:**
 - Custom icon displayed in window title bar and taskbar/dock
@@ -200,8 +205,8 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 
 ### F8 — Cross-Platform Behavior
 
-- Path separators normalized per platform in output
-- Hash file portability: paths stored with `/` in hash files, resolved to platform separator on verification
+- Hash file portability: paths are stored with `/` by default (`\` on request); verification accepts both on every platform
+- The GUI shows paths with the native separator
 - GUI uses native file dialogs via PySide6 QML
 - `pyobjc-framework-Cocoa` (macOS only) for native dock icon; imported with graceful fallback on other platforms
 
@@ -243,7 +248,7 @@ src/hash_turbo/
 │   ├── verify_worker.py      # Background QThread for verification
 │   ├── sanitize_view_model.py # QML view model for sanitize/transform
 │   ├── sanitize_worker.py    # Background QThread for sanitize/transform
-│   ├── settings_model.py     # QML view model for settings (QSettings)
+│   ├── settings_model.py     # QML view model for settings
 │   └── qml/                  # QML UI files (Material style)
 │       ├── Main.qml           # Root window, tab layout
 │       ├── HashView.qml       # Hash generation view
@@ -258,9 +263,10 @@ src/hash_turbo/
 └── infra/               # Infrastructure adapters
     ├── file_scanner.py   # Directory walking (os.walk), glob filtering, exclude support
     ├── executor.py       # Parallel file hashing (ThreadPoolExecutor)
+    ├── entry_path.py    # Locate files for hash file entries (either separator)
     ├── hash_io.py        # Single-file hash I/O helper
     ├── logging.py        # Logging setup
-    └── settings_store.py # QSettings persistence
+    └── settings_store.py # Settings persistence (JSON)
 ```
 
 **Boundaries:**
@@ -281,6 +287,7 @@ hash-turbo hash <paths...>          Generate hashes
     -o, --output <file>            Write hash file
     --format {gnu,bsd,json}        Output format (default: gnu)
     --path-mode {relative,absolute} Path style in output (default: relative)
+    --separator {posix,windows}    Path separator in output (default: posix)
     --base-dir <dir>               Base for relative paths (default: hash file dir)
     -j, --jobs <n>                 Parallel workers (default: CPU count)
     -v, --verbose                  Verbose output

@@ -12,7 +12,8 @@ from pytestqt.qtbot import QtBot
 from hash_turbo.gui.hash_view_model import HashViewModel
 from hash_turbo.gui.sanitize_view_model import SanitizeViewModel
 from hash_turbo.gui.verify_view_model import VerifyViewModel
-from hash_turbo.i18n import current_language, set_language
+from hash_turbo.i18n import apply_language, current_language
+from hash_turbo.infra.settings_store import SettingsStore
 
 _VISUAL_DELAY_MS = 1200
 
@@ -29,9 +30,18 @@ def pytest_configure(config: pytest.Config) -> None:  # noqa: ARG001
 @pytest.fixture(autouse=True)
 def _ensure_english_locale() -> Generator[None, None, None]:
     previous = current_language()
-    set_language("en")
+    apply_language("en")
     yield
-    set_language(previous)
+    apply_language(previous)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_settings(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep tests away from the settings file of whoever runs them."""
+    path = tmp_path_factory.mktemp("settings") / "settings.json"
+    monkeypatch.setattr(SettingsStore, "_default_path", classmethod(lambda _cls: path))
 
 
 @pytest.fixture

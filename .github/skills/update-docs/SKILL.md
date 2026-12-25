@@ -18,4 +18,4 @@ The user may specify:
 - **Theme**: Capture in `dark`, `light`, or both themes
 - **State**: Populate sample data (e.g. hash results, verification mismatches)
 
-If no arguments are given, capture all views in the default (system) theme with empty/default state.
+If no arguments are given, capture all views in dark mode with sample data.

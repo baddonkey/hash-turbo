@@ -98,6 +98,7 @@ The drop zone displays the number of pending items and lists their paths. When y
 
 - **Algorithm** — select the hash algorithm from the dropdown (default: SHA-256, configurable in Settings)
 - **Format** — choose between GNU and BSD output format (default: GNU, configurable in Settings)
+- **Path separator** — separator written into the hash file: POSIX (`/`) or Windows (`\`) (default: POSIX, configurable in Settings). POSIX works on all platforms; tools such as `sha256sum` on Linux and macOS do not find files listed with `\`
 - **Output** — path to the output hash file; auto-filled when a folder is added, as `<folder>.<algorithm>` next to that folder, so the folder itself is not modified. If the parent is not writable, `checksums.<algorithm>` inside the folder is used instead. Click **…** to choose another location or file name, or **Open** to open the generated file after hashing.
 
 #### Actions
@@ -123,7 +124,7 @@ A monospace terminal panel (black background) showing the generated hash entries
 
 ![Dark-mode Verify tab with completed verification results](screenshots/verify-view.png)
 
-The Verify view checks file integrity by comparing computed hashes against expected values from a hash file.
+The Verify view checks file integrity by comparing computed hashes against expected values from a hash file. Paths in the hash file may use `/` or `\`.
 
 #### Source
 
@@ -170,7 +171,7 @@ Shows verification progress with:
 A monospace terminal panel showing per-file results with status indicators:
 
 - `OK` — hash matches
-- `FAIL` — hash mismatch (shows expected vs. computed)
+- `FAILED` — hash mismatch (shows expected vs. computed)
 - `MISSING` — file not found on disk
 - `NEW` — file exists but is not listed in the hash file (when "Detect new files" is enabled)
 
@@ -242,6 +243,7 @@ The Settings view configures application defaults. All settings are persisted ac
 - **Default Algorithm** — the hash algorithm pre-selected in the Hash view (default: SHA-256)
 - **Path Mode** — relative or absolute paths in hash output (default: relative)
 - **Output Format** — GNU, BSD, or JSON (default: GNU)
+- **Path separator** — POSIX (`/`) or Windows (`\`); pre-selected in the Hash view (default: POSIX). Folder and file fields and verification results always use the style of the operating system
 
 #### Appearance
 
@@ -293,6 +295,7 @@ Generate hashes for one or more files or directories.
 | `-o`, `--output <file>` | Write hashes to a file | stdout |
 | `--format {gnu,bsd,json}` | Output format | `gnu` |
 | `--path-mode {relative,absolute}` | Path style in output | `relative` |
+| `--separator {posix,windows}` | Path separator in output | `posix` |
 | `--base-dir <dir>` | Base directory for relative paths | hash file parent |
 | `-j`, `--jobs <n>` | Number of parallel workers | CPU count |
 | `-v`, `--verbose` | Verbose output | Off |

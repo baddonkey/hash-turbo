@@ -69,6 +69,22 @@ Page {
                             if (ready) settingsModel.outputFormat = currentText
                         }
                     }
+
+                    Label { text: qsTr("Path separator:") }
+                    ComboBox {
+                        id: sepCombo
+                        objectName: "settingsSepCombo"
+                        Layout.preferredWidth: 150
+                        Layout.preferredHeight: 38
+                        model: [
+                            { text: "POSIX (/)", value: "posix" },
+                            { text: "Windows (\\)", value: "windows" }
+                        ]
+                        textRole: "text"
+                        valueRole: "value"
+                        currentIndex: settingsModel.pathSeparator === "windows" ? 1 : 0
+                        onActivated: settingsModel.pathSeparator = currentValue
+                    }
                 }
             }
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -31,6 +32,7 @@ from hash_turbo.core.sanitizer import (
 )
 from hash_turbo.core.verifier import Verifier
 from hash_turbo.infra.atomic_write import atomic_write_bytes, atomic_write_text
+from hash_turbo.infra.entry_path import resolve_entry_path
 from hash_turbo.infra.executor import HashExecutor
 from hash_turbo.infra.file_scanner import FileScanner
 from hash_turbo.infra.hash_io import hash_file
@@ -160,6 +162,8 @@ def main(ctx: click.Context, verbose: int, log_file: str | None) -> None:
               default="gnu", help="Output format")
 @click.option("--path-mode", type=click.Choice(["relative", "absolute"]),
               default="relative", help="Path style in output")
+@click.option("--separator", type=click.Choice(["posix", "windows"]),
+              default="posix", help="Path separator in output (default: posix)")
 @click.option("--base-dir", type=click.Path(exists=True, file_okay=False),
               default=None, help="Base directory for relative paths")
 @click.option("-j", "--jobs", type=int, default=None,
@@ -174,6 +178,7 @@ def hash_cmd(
     output_file: str | None,
     fmt: str,
     path_mode: str,
+    separator: str,
     base_dir: str | None,
     jobs: int | None,
     quiet: bool,
@@ -202,6 +207,9 @@ def hash_cmd(
             Path(output_file).parent if output_file else Path.cwd()
         )
         results = _relativize_results(results, base)
+
+    path_separator = PathSeparator(separator)
+    results = [replace(r, path=path_separator.from_native(r.path)) for r in results]
 
     hash_format = HashFileFormat(fmt)
 
@@ -321,10 +329,8 @@ def verify_cmd(
 
     def compute(entry: HashEntry) -> HashResult | None:
         nonlocal has_errors
-        entry_path = Path(entry.path)
-        file_path = entry_path if entry_path.is_absolute() else base / entry_path
-
         try:
+            file_path = resolve_entry_path(base, entry.path)
             exists = file_path.is_file()
         except OSError as exc:
             click.echo(f"{entry.path}: I/O error — {exc}", err=True)

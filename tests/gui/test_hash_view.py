@@ -414,27 +414,27 @@ class TestHashViewModelDefaultOutput:
         folder = tmp_path / "my.data"
         folder.mkdir()
 
-        assert hash_model.defaultBaseDir(str(folder)) == tmp_path.as_posix()
-        assert hash_model.defaultOutputPath(str(folder), "md5") == (
+        assert hash_model.defaultBaseDir(str(folder)) == str(tmp_path)
+        assert hash_model.defaultOutputPath(str(folder), "md5") == str(
             tmp_path / "my.data.md5"
-        ).as_posix()
+        )
 
     def test_default_output_path_parent_not_writable_stays_in_folder(
         self, hash_model: HashViewModel, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         monkeypatch.setattr("os.access", lambda *_args, **_kwargs: False)
 
-        assert hash_model.defaultBaseDir(str(tmp_path)) == tmp_path.as_posix()
-        assert hash_model.defaultOutputPath(str(tmp_path), "md5") == (
+        assert hash_model.defaultBaseDir(str(tmp_path)) == str(tmp_path)
+        assert hash_model.defaultOutputPath(str(tmp_path), "md5") == str(
             tmp_path / "checksums.md5"
-        ).as_posix()
+        )
 
     def test_default_output_path_filesystem_root_stays_in_root(
         self, hash_model: HashViewModel, tmp_path: Path,
     ) -> None:
         root = tmp_path.anchor
 
-        assert hash_model.defaultBaseDir(root) == Path(root).as_posix()
+        assert hash_model.defaultBaseDir(root) == str(Path(root))
 
     def test_output_dialog_file_without_output_suggests_name_in_base_dir(
         self, hash_model: HashViewModel, tmp_path: Path,
