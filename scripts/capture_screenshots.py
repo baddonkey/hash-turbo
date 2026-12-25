@@ -124,7 +124,9 @@ def _run_gui(tmp_dir: Path, sample_dir: Path) -> None:
     root_window = engine.rootObjects()[0]
     root_window.setProperty("width", 1240)
     root_window.setProperty("height", 900)
-    hash_file = sample_dir / "checksums.sha256"
+    # Same defaults the Hash view fills in: the hash file sits next to the folder.
+    base_dir = hash_model.defaultBaseDir(str(sample_dir))
+    hash_file = Path(hash_model.defaultOutputPath(str(sample_dir), "sha256"))
 
     # Write a GNU hash file for the sanitize tab to load
     sanitize_input_file = tmp_dir / "gnu-checksums.sha256"
@@ -179,7 +181,7 @@ def _run_gui(tmp_dir: Path, sample_dir: Path) -> None:
         folder_url = QUrl.fromLocalFile(str(sample_dir)).toString()
         hash_model.addFolder(folder_url)
         hash_model.startHash(
-            "sha256", "gnu", True, True, str(sample_dir), str(hash_file),
+            "sha256", "gnu", True, True, base_dir, str(hash_file),
         )
         QTimer.singleShot(100, step_0_hash_wait)
 
@@ -215,8 +217,8 @@ def _run_gui(tmp_dir: Path, sample_dir: Path) -> None:
     def step_1_verify_run() -> None:
         content = hash_file.read_text(encoding="utf-8")
         verify_model.verify(
-            content, str(hash_file), str(sample_dir), False,
-            str(sample_dir), True, True, True,
+            content, str(hash_file), "", False,
+            "", True, True, True,
         )
         QTimer.singleShot(100, step_1_verify_wait)
 
