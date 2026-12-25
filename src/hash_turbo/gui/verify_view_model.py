@@ -406,6 +406,7 @@ class VerifyViewModel(ViewModelBase):
 
     # -- Internal --------------------------------------------------------
 
+    @Slot()
     def _on_file_loaded(self) -> None:
         self._set_loading(False)
 
@@ -416,6 +417,7 @@ class VerifyViewModel(ViewModelBase):
 
     _BATCH_SIZE = 20
 
+    @Slot()
     def _poll_results(self) -> None:
         if self._worker is None:
             return
@@ -491,6 +493,7 @@ class VerifyViewModel(ViewModelBase):
                 break
             self._accumulate(batch)
 
+    @Slot()
     def _on_finished(self) -> None:
         self._poll_timer.stop()
         if self._worker is None:
@@ -547,6 +550,7 @@ class VerifyViewModel(ViewModelBase):
         self._set_prop("_progress_visible", False, self.progress_visible_changed)
         self._worker = None
 
+    @Slot(str)
     def _on_error(self, message: str) -> None:
         self._poll_timer.stop()
         self._worker = None
