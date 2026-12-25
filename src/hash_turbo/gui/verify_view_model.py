@@ -494,10 +494,19 @@ class VerifyViewModel(ViewModelBase):
         self._set_prop("_result_text", "\n".join(ordered), self.result_text_changed)
 
         total = len(self._entries)
+        scan_errors = self._worker.scan_errors
         self._write_report(
             results_for_report, total,
-            self._passed, self._failed, self._missing, new_files,
+            self._passed, self._failed, self._missing, new_files, scan_errors,
         )
+        if scan_errors:
+            self._append_log(
+                _("Warning: new-file scan incomplete, {} folder(s) could not be read:").format(
+                    len(scan_errors),
+                )
+            )
+            for error in scan_errors:
+                self._append_log(f"  {error}")
 
         new_count = len(new_files)
         elapsed = time.monotonic() - self._start_time if self._start_time is not None else 0.0
@@ -527,6 +536,7 @@ class VerifyViewModel(ViewModelBase):
         failed: int,
         missing: int,
         new_files: list[str],
+        scan_errors: list[str],
     ) -> None:
         if self._output_dir:
             output_dir = Path(self._output_dir)
@@ -555,6 +565,7 @@ class VerifyViewModel(ViewModelBase):
             failed=failed,
             missing=missing,
             new_files=new_files,
+            scan_errors=scan_errors,
             translate=_,
         )
         try:

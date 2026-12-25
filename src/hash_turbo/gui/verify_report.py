@@ -16,6 +16,7 @@ def format_verify_report(
     failed: int,
     missing: int,
     new_files: Sequence[str],
+    scan_errors: Sequence[str] = (),
     translate: Callable[[str], str],
 ) -> str:
     """Return the localized report without reading the clock or touching disk."""
@@ -43,5 +44,9 @@ def format_verify_report(
     if new_files:
         lines.extend(("", _("New files (no hash entry):")))
         lines.extend(f"  NEW     {path}" for path in new_files)
+
+    if scan_errors:
+        lines.extend(("", _("New-file scan incomplete, could not read:")))
+        lines.extend(f"  ERROR   {error}" for error in scan_errors)
 
     return "\n".join(lines) + "\n"
