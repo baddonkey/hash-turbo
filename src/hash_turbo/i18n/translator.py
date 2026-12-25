@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gettext
 import logging
+from gettext import NullTranslations
 from pathlib import Path
 from typing import Sequence
 
@@ -41,7 +42,7 @@ class Translator:
         else:
             self._settings = settings  # type: ignore[assignment]
         self._lang: str = "en"
-        self._gt: gettext.GNUTranslations | gettext.NullTranslations = gettext.NullTranslations()
+        self._gt: NullTranslations = NullTranslations()
         self._load_saved_language()
 
     # ------------------------------------------------------------------
@@ -88,7 +89,7 @@ class Translator:
         self._apply_language(lang)
 
     @staticmethod
-    def _load(lang: str) -> gettext.GNUTranslations | gettext.NullTranslations:
+    def _load(lang: str) -> NullTranslations:
         """Load the ``.mo`` file for *lang*, falling back to NullTranslations."""
         try:
             return gettext.translation(
@@ -97,7 +98,7 @@ class Translator:
                 languages=[lang],
             )
         except FileNotFoundError:
-            return gettext.NullTranslations()
+            return NullTranslations()
 
 
 __all__ = ["Translator"]

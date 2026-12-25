@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import TypeVar
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, SignalInstance
 
 T = TypeVar("T")
 
@@ -26,7 +26,7 @@ class ViewModelBase(QObject):
       emits ``self.log_text_changed``.  Subclasses must declare both.
     """
 
-    def _set_prop(self, attr: str, value: T, signal: Signal) -> None:
+    def _set_prop(self, attr: str, value: T, signal: SignalInstance) -> None:
         if not hasattr(self, attr):  # defensive — catches typos at runtime
             raise AttributeError(f"No attribute {attr!r} on {type(self).__name__}")
         if getattr(self, attr) != value:

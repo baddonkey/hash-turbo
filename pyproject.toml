@@ -23,6 +23,7 @@ dev = [
     "pytest>=7.4",
     "pytest-qt>=4.2",
     "mypy>=1.5",
+    "types-Markdown>=3.5",
     "pyinstaller>=6.0",
     "edge-tts>=6.1",
 ]
