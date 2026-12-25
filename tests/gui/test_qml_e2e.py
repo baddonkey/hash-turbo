@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QMetaObject, QObject, QUrl
 from pytestqt.qtbot import QtBot
 
 from hash_turbo.gui.hash_view_model import HashViewModel
@@ -148,6 +148,55 @@ class TestQmlHashTab:
         hash_model.cancelHash()
         _wait_hash_done(qtbot, hash_model)
         assert not hash_model.isHashing
+
+
+class TestQmlHashOutputDefaults:
+    """Auto-filled base dir / output fields and the output save dialog."""
+
+    def test_folder_selection_fills_fields_until_user_edits_them(
+        self, qml_app: dict[str, Any], tmp_path: Path,
+    ) -> None:
+        window = qml_app["window"]
+        hash_model: HashViewModel = qml_app["hash_model"]
+        base_field = window.findChild(QObject, "hashBaseDirField")
+        output_field = window.findChild(QObject, "hashOutputField")
+        algo_combo = window.findChild(QObject, "algoCombo")
+        algo_combo.setProperty("currentIndex", 0)
+        for name in ("one", "two", "three"):
+            (tmp_path / name).mkdir()
+
+        hash_model.addFolder(_folder_url(tmp_path / "one"))
+        assert base_field.property("text") == tmp_path.as_posix()
+        assert output_field.property("text") == (tmp_path / "one.sha256").as_posix()
+
+        algo_combo.setProperty("currentIndex", 2)
+        assert output_field.property("text") == (tmp_path / "one.md5").as_posix()
+
+        hash_model.addFolder(_folder_url(tmp_path / "two"))
+        assert output_field.property("text") == (tmp_path / "two.md5").as_posix()
+
+        output_field.setProperty("text", "/custom/out.md5")
+        hash_model.addFolder(_folder_url(tmp_path / "three"))
+        assert output_field.property("text") == "/custom/out.md5"
+
+    def test_output_dialog_opens_with_location_and_name_prefilled(
+        self, qml_app: dict[str, Any], tmp_path: Path,
+    ) -> None:
+        window = qml_app["window"]
+        folder = tmp_path / "content"
+        folder.mkdir()
+        window.findChild(QObject, "algoCombo").setProperty("currentIndex", 2)
+        qml_app["hash_model"].addFolder(_folder_url(folder))
+        dialog = window.findChild(QObject, "outputDialog")
+
+        QMetaObject.invokeMethod(window.findChild(QObject, "hashView"), "openOutputDialog")
+        try:
+            assert dialog.property("selectedFile") == QUrl.fromLocalFile(
+                str(tmp_path / "content.md5"),
+            )
+            assert dialog.property("currentFolder") == QUrl.fromLocalFile(str(tmp_path))
+        finally:
+            QMetaObject.invokeMethod(dialog, "close")
 
 
 class TestQmlVerifyTab:

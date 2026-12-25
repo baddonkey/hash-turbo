@@ -158,7 +158,7 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 - Format selector (GNU / BSD)
 - Recursive checkbox (checked by default) — controls whether subdirectories are scanned
 - Relative paths checkbox with configurable base directory
-- Output file field for writing results to a hash file (auto-filled from folder selection)
+- Output file field for writing results to a hash file (auto-filled from folder selection as `<parent>/<folder>.<algorithm>`, next to the hashed folder so its contents stay untouched); browse button opens a save dialog with location and name prefilled
 - Progress bar with percentage and current file name
 - Rolling results terminal (monospace, last 200 lines) showing hash output in selected format
 - Activity log showing scan progress and status messages; final line includes elapsed time (e.g. `Completed in 1.23s`)
@@ -169,6 +169,7 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 - Reload button to re-read a previously loaded file from disk
 - Read-only input preview (monospace) showing loaded hash entries (first 200 lines for large files)
 - Custom base directory override for resolving file paths
+- New-file detection covers the whole base directory; for a hash file named after the sibling folder it describes (`photos.sha256` for `photos/`), only that folder
 - Options: output folder, detect new files, flexible whitespace, binary mode only
 - Visual pass/fail indicators per file (OK, FAIL, MISSING, NEW)
 - Progress bar with percentage during verification

@@ -7,10 +7,24 @@ import QtQuick.Dialogs
 
 Page {
     id: root
+    objectName: "hashView"
 
     readonly property int labelColumnWidth: 72
     readonly property bool compactMode: width < 700
     readonly property bool busy: hashModel?.isHashing ?? false
+
+    // Last auto-filled values — a field still holding its auto-filled value
+    // follows the selected folder, one edited by the user is left alone.
+    property string autoBaseDir: ""
+    property string autoOutput: ""
+
+    // Preselect folder and file name, so the user only has to pick a location.
+    function openOutputDialog() {
+        var file = hashModel.outputDialogFile(outputField.text, baseDirField.text, algoCombo.currentText)
+        outputDialog.currentFolder = hashModel.parentFolder(file)
+        outputDialog.selectedFile = file
+        outputDialog.open()
+    }
 
     FileDialog {
         id: fileDialog
@@ -27,6 +41,8 @@ Page {
 
     FileDialog {
         id: outputDialog
+        objectName: "outputDialog"
+        defaultSuffix: algoCombo.currentText
         title: qsTr("Output Hash File")
         fileMode: FileDialog.SaveFile
         nameFilters: [algoCombo.currentText.toUpperCase() + " files (*." + algoCombo.currentText + ")", "All files (*)"]
@@ -42,8 +58,14 @@ Page {
     Connections {
         target: hashModel
         function onFolderSelected(path) {
-            if (!baseDirField.text) baseDirField.text = path
-            if (!outputField.text) outputField.text = path + "/checksums." + algoCombo.currentText
+            if (!baseDirField.text || baseDirField.text === root.autoBaseDir) {
+                root.autoBaseDir = hashModel.defaultBaseDir(path)
+                baseDirField.text = root.autoBaseDir
+            }
+            if (!outputField.text || outputField.text === root.autoOutput) {
+                root.autoOutput = hashModel.defaultOutputPath(path, algoCombo.currentText)
+                outputField.text = root.autoOutput
+            }
         }
         function onFilesAdded(parentDir) {
             if (!baseDirField.text) baseDirField.text = parentDir
@@ -235,6 +257,7 @@ Page {
                         }
                         TextField {
                             id: baseDirField
+                            objectName: "hashBaseDirField"
                             Layout.fillWidth: true
                             Layout.preferredHeight: 38
                             placeholderText: qsTr("Auto-detected")
@@ -287,6 +310,7 @@ Page {
                         }
                         ComboBox {
                             id: algoCombo
+                            objectName: "algoCombo"
                             Layout.fillWidth: true
                             Layout.preferredHeight: 38
                             model: ["sha256", "sha1", "md5", "sha224", "sha384", "sha512",
@@ -299,7 +323,9 @@ Page {
                                 if (outputField.text) {
                                     var lastDot = outputField.text.lastIndexOf(".")
                                     if (lastDot > 0) {
+                                        var isAuto = outputField.text === root.autoOutput
                                         outputField.text = outputField.text.substring(0, lastDot + 1) + currentText
+                                        if (isAuto) root.autoOutput = outputField.text
                                     }
                                 }
                             }
@@ -340,6 +366,7 @@ Page {
                         }
                         TextField {
                             id: outputField
+                            objectName: "hashOutputField"
                             Layout.fillWidth: true
                             Layout.preferredHeight: 38
                             placeholderText: "checksums." + algoCombo.currentText
@@ -349,7 +376,7 @@ Page {
                             text: qsTr("…")
                             flat: true
                             implicitWidth: 36
-                            onClicked: outputDialog.open()
+                            onClicked: root.openOutputDialog()
                         }
                         Button {
                             text: qsTr("Open")

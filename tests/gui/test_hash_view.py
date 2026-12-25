@@ -403,3 +403,87 @@ class TestHashViewModelStress:
         assert verify_model._passed == 1_000
         assert verify_model._failed == 0
         assert verify_model._missing == 0
+
+
+class TestHashViewModelDefaultOutput:
+    """Default hash file location -- next to the hashed folder (issue #8)."""
+
+    def test_default_output_path_folder_is_sibling_named_after_folder(
+        self, hash_model: HashViewModel, tmp_path: Path,
+    ) -> None:
+        folder = tmp_path / "my.data"
+        folder.mkdir()
+
+        assert hash_model.defaultBaseDir(str(folder)) == tmp_path.as_posix()
+        assert hash_model.defaultOutputPath(str(folder), "md5") == (
+            tmp_path / "my.data.md5"
+        ).as_posix()
+
+    def test_default_output_path_parent_not_writable_stays_in_folder(
+        self, hash_model: HashViewModel, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr("os.access", lambda *_args, **_kwargs: False)
+
+        assert hash_model.defaultBaseDir(str(tmp_path)) == tmp_path.as_posix()
+        assert hash_model.defaultOutputPath(str(tmp_path), "md5") == (
+            tmp_path / "checksums.md5"
+        ).as_posix()
+
+    def test_default_output_path_filesystem_root_stays_in_root(
+        self, hash_model: HashViewModel, tmp_path: Path,
+    ) -> None:
+        root = tmp_path.anchor
+
+        assert hash_model.defaultBaseDir(root) == Path(root).as_posix()
+
+    def test_output_dialog_file_without_output_suggests_name_in_base_dir(
+        self, hash_model: HashViewModel, tmp_path: Path,
+    ) -> None:
+        url = hash_model.outputDialogFile("", str(tmp_path), "md5")
+
+        assert Path(url.toLocalFile()) == tmp_path / "checksums.md5"
+        assert Path(hash_model.parentFolder(url).toLocalFile()) == tmp_path
+
+    def test_hash_with_defaults_verifies_and_reports_only_new_files_in_folder(
+        self,
+        qtbot: QtBot,
+        hash_model: HashViewModel,
+        verify_model: VerifyViewModel,
+        tmp_path: Path,
+    ) -> None:
+        folder = tmp_path / "content"
+        (folder / "sub").mkdir(parents=True)
+        (folder / "sub" / "a.txt").write_text("a", encoding="utf-8")
+        (tmp_path / "unrelated.txt").write_text("x", encoding="utf-8")
+        output = Path(hash_model.defaultOutputPath(str(folder), "sha256"))
+        hash_model.addFolder(_folder_url(folder))
+        hash_model.startHash(
+            "sha256", "gnu", True, True, hash_model.defaultBaseDir(str(folder)), str(output),
+        )
+        _wait_hash_done(qtbot, hash_model)
+        assert [p.name for p in folder.iterdir()] == ["sub"]
+        (folder / "new.txt").write_text("n", encoding="utf-8")
+
+        verify_model.verify(
+            output.read_text(encoding="utf-8"), str(output), "", False, "", True, True, True,
+        )
+        qtbot.waitUntil(lambda: not verify_model.isVerifying, timeout=10_000)
+
+        assert verify_model.passed_count == 1
+        assert verify_model.missing_count == 0
+        assert "new.txt" in verify_model.resultText
+        assert "unrelated.txt" not in verify_model.resultText
+
+    def test_hash_unwritable_output_logs_error_instead_of_done(
+        self, qtbot: QtBot, hash_model: HashViewModel, populated_dir: Path,
+    ) -> None:
+        blocker = populated_dir / "alpha.txt"
+        hash_model.addFolder(_folder_url(populated_dir))
+        hash_model.startHash(
+            "sha256", "gnu", True, True, str(populated_dir), str(blocker / "out.sha256"),
+        )
+        _wait_hash_done(qtbot, hash_model)
+
+        assert "Error: " in hash_model.logText
+        assert "Done." not in hash_model.logText
+        assert not hash_model.canOpenOutput
