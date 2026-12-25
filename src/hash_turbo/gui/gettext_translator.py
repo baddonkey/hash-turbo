@@ -15,7 +15,7 @@ class GettextTranslator(QTranslator):
     singleton so that QML and Python share one translation catalog.
     """
 
-    def translate(  # type: ignore[override]
+    def translate(
         self,
         context: str | None,
         source_text: str,

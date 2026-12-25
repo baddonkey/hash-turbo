@@ -5,6 +5,12 @@ from __future__ import annotations
 import os
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    from PySide6.QtGui import QWindow
+    from PySide6.QtQml import QQmlApplicationEngine
+    from PySide6.QtWidgets import QApplication
 
 _APP_ID = "hash-turbo.hash-turbo.gui.1"
 
@@ -35,7 +41,7 @@ def _set_windows_app_id() -> None:
     try:
         import ctypes
 
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(_APP_ID)  # type: ignore[attr-defined]
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(_APP_ID)
     except (AttributeError, OSError):
         pass
 
@@ -68,7 +74,7 @@ def _set_macos_activation_policy() -> None:
     if sys.platform != "darwin":
         return
     try:
-        from AppKit import NSApplication, NSApplicationActivationPolicyRegular  # type: ignore[import-untyped]
+        from AppKit import NSApplication, NSApplicationActivationPolicyRegular
 
         NSApplication.sharedApplication().setActivationPolicy_(
             NSApplicationActivationPolicyRegular
@@ -82,7 +88,7 @@ def _set_macos_process_name(name: str) -> None:
     if sys.platform != "darwin":
         return
     try:
-        from Foundation import NSBundle  # type: ignore[import-untyped]
+        from Foundation import NSBundle
 
         bundle = NSBundle.mainBundle()
         info = bundle.localizedInfoDictionary() or bundle.infoDictionary()
@@ -106,7 +112,7 @@ def _set_windows_taskbar_icon(hwnd: int, ico_path: Path) -> None:
         import ctypes
         from ctypes import wintypes
 
-        user32 = ctypes.windll.user32  # type: ignore[attr-defined]
+        user32 = ctypes.windll.user32
         WM_SETICON = 0x0080
         ICON_SMALL = 0
         ICON_BIG = 1
@@ -145,7 +151,7 @@ class GuiApp:
 
     @staticmethod
     def _create_engine() -> tuple[
-        "QApplication", "QQmlApplicationEngine", dict[str, object],
+        QApplication, QQmlApplicationEngine, dict[str, object],
     ]:
         """Build the QML engine and view models without entering the event loop.
 
@@ -170,7 +176,8 @@ class GuiApp:
             from PySide6.QtWebEngineQuick import QtWebEngineQuick
             QtWebEngineQuick.initialize()
 
-        app = QApplication.instance()
+        # instance() is typed as QCoreApplication; the GUI only ever creates a QApplication.
+        app = cast("QApplication | None", QApplication.instance())
         if app is None:
             app = QApplication(sys.argv)
 
@@ -231,7 +238,8 @@ class GuiApp:
         # with proper theme-aware colours (TEXTCOLOR etc. placeholders substituted in QML).
         if getattr(sys, "frozen", False):
             _licenses_candidates = [
-                Path(sys._MEIPASS) / "hash_turbo" / "assets" / "THIRD-PARTY-LICENSES.md",
+                Path(sys._MEIPASS)  # type: ignore[attr-defined]  # set by PyInstaller
+                / "hash_turbo" / "assets" / "THIRD-PARTY-LICENSES.md",
             ]
         else:
             _licenses_candidates = [
@@ -304,7 +312,7 @@ class GuiApp:
         assets_dir = Path(__file__).parent.parent / "assets"
         ico_path = assets_dir / "icon.ico"
 
-        root_window = engine.rootObjects()[0]
+        root_window = cast("QWindow", engine.rootObjects()[0])
         if sys.platform == "win32":
             _set_windows_taskbar_icon(root_window.winId(), ico_path)
         sys.exit(app.exec())

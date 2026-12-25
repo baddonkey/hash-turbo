@@ -133,8 +133,9 @@ class SettingsModel(QObject):
     def _get_language_codes(self) -> list[str]:
         return [code for code, _ in available_languages()]
 
-    languageNames = Property("QVariantList", _get_language_names, constant=True)  # noqa: N815
-    languageCodes = Property("QVariantList", _get_language_codes, constant=True)  # noqa: N815
+    # Qt type names are valid here, but the PySide6 stubs only accept ``type``.
+    languageNames = Property("QVariantList", _get_language_names, constant=True)  # type: ignore[arg-type]  # noqa: N815
+    languageCodes = Property("QVariantList", _get_language_codes, constant=True)  # type: ignore[arg-type]  # noqa: N815
 
     # -- static utility --------------------------------------------------
 

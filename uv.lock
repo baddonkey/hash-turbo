@@ -437,6 +437,7 @@ dev = [
     { name = "pyside6" },
     { name = "pytest" },
     { name = "pytest-qt" },
+    { name = "types-markdown" },
 ]
 
 [package.metadata]
@@ -453,6 +454,7 @@ requires-dist = [
     { name = "pyside6", marker = "extra == 'dev'", specifier = ">=6.5" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.4" },
     { name = "pytest-qt", marker = "extra == 'dev'", specifier = ">=4.2" },
+    { name = "types-markdown", marker = "extra == 'dev'", specifier = ">=3.5" },
 ]
 provides-extras = ["dev"]
 
@@ -1234,6 +1236,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/46/58/8c37dea7bbf769b20d58e7ace7e5edfe65b849442b00ffcdd56be88697c6/tabulate-0.10.0.tar.gz", hash = "sha256:e2cfde8f79420f6deeffdeda9aaec3b6bc5abce947655d17ac662b126e48a60d", size = 91754, upload-time = "2026-03-04T18:55:34.402Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/99/55/db07de81b5c630da5cbf5c7df646580ca26dfaefa593667fc6f2fe016d2e/tabulate-0.10.0-py3-none-any.whl", hash = "sha256:f0b0622e567335c8fabaaa659f1b33bcb6ddfe2e496071b743aa113f8774f2d3", size = 39814, upload-time = "2026-03-04T18:55:31.284Z" },
+]
+
+[[package]]
+name = "types-markdown"
+version = "3.11.4.20261223"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cf/ea/2f3f80fc086d818aba963518cb9e349ed595b3c4751e9f787ed9567aece3/types_markdown-3.11.4.20261223.tar.gz", hash = "sha256:5c1e604a97baf903d0fb0978eb5c4a4c87a14fc933c422d7dbd2b72795a8653a", size = 21684, upload-time = "2026-12-23T07:59:02.151Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/73/57/2441c583863016f3d818607396b52d57bbbaa58c055875ccbb25e400d9c3/types_markdown-3.11.4.20261223-py3-none-any.whl", hash = "sha256:40a0091fbe21e5c8b5348bafa840943dbbaa3d2277efd8b188f035b8f5134d43", size = 26684, upload-time = "2026-12-23T07:59:01.407Z" },
 ]
 
 [[package]]

@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import click
 
@@ -36,7 +37,14 @@ from hash_turbo.infra.hash_io import hash_file
 from hash_turbo.infra.logging import LoggingSetup
 
 
-class AlgorithmType(click.ParamType):
+if TYPE_CHECKING:
+    _AlgorithmParamType = click.ParamType[AlgorithmLike]
+else:
+    # Not subscriptable at runtime in older supported click versions.
+    _AlgorithmParamType = click.ParamType
+
+
+class AlgorithmType(_AlgorithmParamType):
     """Click parameter type for hash algorithms."""
 
     name = "algorithm"
@@ -80,9 +88,9 @@ def _hide_windows_console() -> None:
     try:
         import ctypes
 
-        hwnd = ctypes.windll.kernel32.GetConsoleWindow()  # type: ignore[attr-defined]
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
         if hwnd:
-            ctypes.windll.user32.ShowWindow(hwnd, 0)  # SW_HIDE = 0  # type: ignore[attr-defined]
+            ctypes.windll.user32.ShowWindow(hwnd, 0)  # SW_HIDE = 0
     except Exception:
         pass
 
