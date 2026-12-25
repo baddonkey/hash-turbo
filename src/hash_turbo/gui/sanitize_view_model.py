@@ -213,9 +213,11 @@ class SanitizeViewModel(ViewModelBase):
 
     # -- worker callbacks ------------------------------------------------
 
+    @Slot()
     def _on_file_loaded(self) -> None:
         self._set_loading(False)
 
+    @Slot(str, list)
     def _on_finished(self, result: str, entries: list[dict[str, str]]) -> None:
         self._set_output_text(result)
         self._result_entries = entries
@@ -229,11 +231,13 @@ class SanitizeViewModel(ViewModelBase):
         )
         self._set_sanitizing(False)
 
+    @Slot(str)
     def _on_error(self, message: str) -> None:
         self._set_output_text(_("Error: {}").format(message))
         self._append_log(_("Error: {}").format(message))
         self._set_sanitizing(False)
 
+    @Slot()
     def _on_cancelled(self) -> None:
         self._append_log(_("Cancelled."))
         self._set_sanitizing(False)

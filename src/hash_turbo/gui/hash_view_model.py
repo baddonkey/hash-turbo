@@ -344,6 +344,7 @@ class HashViewModel(ViewModelBase):
                 self.progress_label_changed,
             )
 
+    @Slot()
     def _poll_results(self) -> None:
         if self._worker is None:
             return
@@ -426,12 +427,14 @@ class HashViewModel(ViewModelBase):
 
     # -- Worker signal handlers ------------------------------------------
 
+    @Slot()
     def _on_scanning(self) -> None:
         self._set_prop(
             "_progress_label", _("Scanning files\u2026"), self.progress_label_changed,
         )
         self._append_log(_("Scanning directory\u2026"))
 
+    @Slot(int)
     def _on_scan_done(self, total: int) -> None:
         self._set_prop("_progress_max", total, self.progress_max_changed)
         self._set_prop(
@@ -440,6 +443,7 @@ class HashViewModel(ViewModelBase):
         )
         self._append_log(_("Found {} file(s). Hashing\u2026").format(total))
 
+    @Slot()
     def _on_finished(self) -> None:
         self._poll_timer.stop()
         self._drain_all()
@@ -455,6 +459,7 @@ class HashViewModel(ViewModelBase):
         self._set_prop("_is_hashing", False, self.is_hashing_changed)
         self._set_prop("_progress_visible", False, self.progress_visible_changed)
 
+    @Slot()
     def _on_cancelled(self) -> None:
         self._poll_timer.stop()
         self._drain_all()
@@ -464,6 +469,7 @@ class HashViewModel(ViewModelBase):
         self._set_prop("_is_hashing", False, self.is_hashing_changed)
         self._set_prop("_progress_visible", False, self.progress_visible_changed)
 
+    @Slot(str)
     def _on_error(self, message: str) -> None:
         self._poll_timer.stop()
         self._append_log(f"Error: {message}")
