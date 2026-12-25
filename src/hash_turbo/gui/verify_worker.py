@@ -49,7 +49,7 @@ class VerifyWorker(QThread):
         self._exclude_paths: set[str] = set()
         if exclude_paths:
             for ep in exclude_paths:
-                self._exclude_paths.add(os.path.abspath(ep).casefold())
+                self._exclude_paths.add(os.path.realpath(ep).casefold())
         self._cancel_event = threading.Event()
         self._retry_policy = retry_policy or RetryPolicy()
         self._drive_probe = drive_probe
@@ -59,6 +59,7 @@ class VerifyWorker(QThread):
         self.total_count = len(self._entries)
         self.is_scanning_new = False
         self.new_files: list[str] = []
+        self.scan_errors: list[str] = []
 
     @property
     def completed_count(self) -> int:
@@ -145,11 +146,18 @@ class VerifyWorker(QThread):
             self._pool.shutdown(wait=not cancelled)
 
     def _scan_new_files(self) -> None:
-        """Find files in entry directories that have no hash entry."""
+        """Find files anywhere under the base directory that have no hash entry.
+
+        Entries are tracked under both their manifest path and their
+        symlink-resolved path, matching how verification resolves them, so
+        a file verified via ``alias/x`` is not reported as new under
+        ``real/x``.  Directories that cannot be read are recorded in
+        :attr:`scan_errors` so callers can flag the scan as incomplete.
+        """
         base_abs = Path(os.path.abspath(self._base_dir))
+        base_real = Path(os.path.realpath(self._base_dir))
 
         tracked_normalized: set[str] = set()
-        entry_dirs: set[Path] = set()
         for entry in self._entries:
             entry_path = Path(entry.path)
             if entry_path.is_absolute():
@@ -161,32 +169,49 @@ class VerifyWorker(QThread):
             except ValueError:
                 rel = entry_path
             tracked_normalized.add(str(rel).replace("\\", "/").casefold())
-            entry_dirs.add(abs_path.parent)
+            try:
+                real_rel = Path(os.path.realpath(abs_path)).relative_to(base_real)
+            except (OSError, ValueError):
+                continue
+            tracked_normalized.add(str(real_rel).replace("\\", "/").casefold())
 
         found: list[str] = []
-        for directory in entry_dirs:
+        errors: list[str] = []
+        if not base_real.is_dir():
+            self.new_files = found
+            self.scan_errors = errors
+            return
+
+        def _on_walk_error(err: OSError) -> None:
+            path = err.filename or str(base_real)
+            try:
+                label = str(Path(path).relative_to(base_real))
+            except ValueError:
+                label = str(path)
+            _log.warning("New-file scan could not read %s: %s", path, err.strerror)
+            errors.append(f"{label}: {err.strerror or err}")
+
+        for dirpath, dirnames, filenames in os.walk(base_real, onerror=_on_walk_error):
             if self._cancel_event.is_set():
                 break
-            if not directory.is_dir():
-                continue
-            for child in directory.iterdir():
+            dirnames.sort()
+            for name in filenames:
                 if self._cancel_event.is_set():
                     break
+                child = Path(dirpath, name)
                 if not child.is_file():
                     continue
-                if self._exclude_filter and self._exclude_filter.is_excluded(child.name):
+                if self._exclude_filter and self._exclude_filter.is_excluded(name):
                     continue
-                if os.path.abspath(child).casefold() in self._exclude_paths:
+                if str(child).casefold() in self._exclude_paths:
                     continue
-                try:
-                    rel = Path(os.path.abspath(child)).relative_to(base_abs)
-                except ValueError:
-                    continue
+                rel = child.relative_to(base_real)
                 if str(rel).replace("\\", "/").casefold() not in tracked_normalized:
                     found.append(str(rel))
 
         found.sort()
         self.new_files = found
+        self.scan_errors = errors
 
     def request_cancel(self) -> None:
         self._cancel_event.set()

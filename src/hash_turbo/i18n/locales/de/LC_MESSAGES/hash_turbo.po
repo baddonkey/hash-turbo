@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hash-turbo 1.0.2\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-04-24 10:21+0200\n"
+"POT-Creation-Date: 2026-12-25 01:02+0100\n"
 "PO-Revision-Date: 2026-04-11 14:07+0200\n"
 "Last-Translator: \n"
 "Language: de\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: src/hash_turbo/gui/hash_view_model.py:209
 #: src/hash_turbo/gui/hash_view_model.py:382
@@ -45,7 +45,7 @@ msgstr "{} Datei(en) gefunden. Hashing…"
 
 #: src/hash_turbo/gui/hash_view_model.py:400
 #: src/hash_turbo/gui/sanitize_view_model.py:225
-#: src/hash_turbo/gui/verify_view_model.py:503
+#: src/hash_turbo/gui/verify_view_model.py:513
 #, python-brace-format
 msgid "Completed in {:.2f}s"
 msgstr "Abgeschlossen in {:.2f}s"
@@ -67,8 +67,7 @@ msgstr "Fertig. {} Einträge."
 
 #: src/hash_turbo/gui/sanitize_view_model.py:233
 #: src/hash_turbo/gui/sanitize_view_model.py:234
-#: src/hash_turbo/gui/sanitize_worker.py:87
-#: src/hash_turbo/gui/verify_view_model.py:517
+#: src/hash_turbo/gui/verify_view_model.py:527
 #, python-brace-format
 msgid "Error: {}"
 msgstr "Fehler: {}"
@@ -82,77 +81,86 @@ msgstr "Abgebrochen."
 msgid "Error: could not write to {}"
 msgstr "Fehler: Konnte nicht schreiben nach {}"
 
-#: src/hash_turbo/gui/verify_view_model.py:262
-msgid "Error: could not parse hash entries"
-msgstr "Fehler: Hash-Einträge konnten nicht geparst werden"
-
-#: src/hash_turbo/gui/verify_view_model.py:294
-#: src/hash_turbo/gui/verify_view_model.py:416
-#, python-brace-format
-msgid "Verifying… {} / {} files"
-msgstr "Verifizierung… {} / {} Dateien"
-
-#: src/hash_turbo/gui/verify_view_model.py:302
-#, python-brace-format
-msgid "Verifying {} hash(es) against {}…"
-msgstr "{} Hash(es) werden gegen {} verifiziert…"
-
-#: src/hash_turbo/gui/verify_view_model.py:341
-#, python-brace-format
-msgid "Cancelled. {} file(s) verified."
-msgstr "Abgebrochen. {} Datei(en) verifiziert."
-
-#: src/hash_turbo/gui/verify_view_model.py:403
-msgid "Detecting new files…"
-msgstr "Neue Dateien werden erkannt…"
-
-#: src/hash_turbo/gui/verify_view_model.py:411
-#, python-brace-format
-msgid "Verified {}/{}. Scanning for new files…"
-msgstr "{}/{} verifiziert. Suche nach neuen Dateien…"
-
-#: src/hash_turbo/gui/verify_view_model.py:418
-#, python-brace-format
-msgid "{} passed"
-msgstr "{} bestanden"
-
-#: src/hash_turbo/gui/verify_view_model.py:420
-#, python-brace-format
-msgid "{} failed"
-msgstr "{} fehlgeschlagen"
-
-#: src/hash_turbo/gui/verify_view_model.py:422
-#, python-brace-format
-msgid "{} missing"
-msgstr "{} fehlend"
-
-#: src/hash_turbo/gui/verify_view_model.py:505
-#, python-brace-format
-msgid "Done. Passed: {}  Failed: {}  Missing: {}  New: {}"
-msgstr "Fertig. Bestanden: {}  Fehlgeschlagen: {}  Fehlend: {}  Neu: {}"
-
-#: src/hash_turbo/gui/verify_view_model.py:550
+#: src/hash_turbo/gui/verify_report.py:25
 msgid "hash-turbo verification report"
 msgstr "hash-turbo Verifizierungsbericht"
 
-#: src/hash_turbo/gui/verify_view_model.py:551
+#: src/hash_turbo/gui/verify_report.py:26
 #, python-brace-format
 msgid "Date: {}"
 msgstr "Datum: {}"
 
-#: src/hash_turbo/gui/verify_view_model.py:552
+#: src/hash_turbo/gui/verify_report.py:27
 #, python-brace-format
 msgid "Hash file: {}"
 msgstr "Hash-Datei: {}"
 
-#: src/hash_turbo/gui/verify_view_model.py:554
+#: src/hash_turbo/gui/verify_report.py:29
 #, python-brace-format
 msgid "Total: {}  Passed: {}  Failed: {}  Missing: {}  New: {}"
 msgstr "Total: {}  Bestanden: {}  Fehlgeschlagen: {}  Fehlend: {}  Neu: {}"
 
-#: src/hash_turbo/gui/verify_view_model.py:571
+#: src/hash_turbo/gui/verify_report.py:45
 msgid "New files (no hash entry):"
 msgstr "Neue Dateien (kein Hash-Eintrag):"
+
+#: src/hash_turbo/gui/verify_report.py:49
+msgid "New-file scan incomplete, could not read:"
+msgstr "Suche nach neuen Dateien unvollständig, nicht lesbar:"
+
+#: src/hash_turbo/gui/verify_view_model.py:263
+msgid "Error: could not parse hash entries"
+msgstr "Fehler: Hash-Einträge konnten nicht geparst werden"
+
+#: src/hash_turbo/gui/verify_view_model.py:295
+#: src/hash_turbo/gui/verify_view_model.py:417
+#, python-brace-format
+msgid "Verifying… {} / {} files"
+msgstr "Verifizierung… {} / {} Dateien"
+
+#: src/hash_turbo/gui/verify_view_model.py:303
+#, python-brace-format
+msgid "Verifying {} hash(es) against {}…"
+msgstr "{} Hash(es) werden gegen {} verifiziert…"
+
+#: src/hash_turbo/gui/verify_view_model.py:342
+#, python-brace-format
+msgid "Cancelled. {} file(s) verified."
+msgstr "Abgebrochen. {} Datei(en) verifiziert."
+
+#: src/hash_turbo/gui/verify_view_model.py:404
+msgid "Detecting new files…"
+msgstr "Neue Dateien werden erkannt…"
+
+#: src/hash_turbo/gui/verify_view_model.py:412
+#, python-brace-format
+msgid "Verified {}/{}. Scanning for new files…"
+msgstr "{}/{} verifiziert. Suche nach neuen Dateien…"
+
+#: src/hash_turbo/gui/verify_view_model.py:419
+#, python-brace-format
+msgid "{} passed"
+msgstr "{} bestanden"
+
+#: src/hash_turbo/gui/verify_view_model.py:421
+#, python-brace-format
+msgid "{} failed"
+msgstr "{} fehlgeschlagen"
+
+#: src/hash_turbo/gui/verify_view_model.py:423
+#, python-brace-format
+msgid "{} missing"
+msgstr "{} fehlend"
+
+#: src/hash_turbo/gui/verify_view_model.py:504
+#, python-brace-format
+msgid "Warning: new-file scan incomplete, {} folder(s) could not be read:"
+msgstr "Warnung: Suche nach neuen Dateien unvollständig, {} Ordner konnten nicht gelesen werden:"
+
+#: src/hash_turbo/gui/verify_view_model.py:515
+#, python-brace-format
+msgid "Done. Passed: {}  Failed: {}  Missing: {}  New: {}"
+msgstr "Fertig. Bestanden: {}  Fehlgeschlagen: {}  Fehlend: {}  Neu: {}"
 
 #: QML
 msgid "%1 entries loaded (showing first 200 lines)"
@@ -477,6 +485,14 @@ msgstr "System"
 #: QML
 msgid "Theme:"
 msgstr "Design:"
+
+#: QML
+msgid "Third-Party &Licenses"
+msgstr ""
+
+#: QML
+msgid "Third-Party Licenses"
+msgstr ""
 
 #: QML
 msgid "Transform"

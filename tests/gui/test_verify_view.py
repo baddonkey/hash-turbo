@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
+import os
+import sys
 from pathlib import Path
 from typing import Callable
 
@@ -164,6 +167,82 @@ class TestVerifyViewModelE2E:
         assert "New: 1" in verify_model.logText
         assert "NEW" in verify_model.resultText
         assert "delta.txt" in verify_model.resultText
+
+    def test_verify_detects_new_files_in_untracked_subfolders(
+        self,
+        qtbot: QtBot,
+        verify_model: VerifyViewModel,
+        populated_dir: Path,
+        hash_file_factory: Callable[..., Path],
+    ) -> None:
+        hash_file = hash_file_factory(populated_dir)
+        nested = populated_dir / "sub" / "deeper"
+        nested.mkdir(parents=True)
+        (nested / "echo.txt").write_text("new nested file", encoding="utf-8")
+        content = hash_file.read_text(encoding="utf-8")
+        verify_model.verify(
+            content, str(hash_file), str(populated_dir), False,
+            str(populated_dir), True, True, True,
+        )
+        _wait_verify_done(qtbot, verify_model)
+        assert "New: 1" in verify_model.logText
+        assert "echo.txt" in verify_model.resultText
+
+    def test_verify_symlinked_manifest_path_not_reported_as_new(
+        self,
+        qtbot: QtBot,
+        verify_model: VerifyViewModel,
+        tmp_path: Path,
+    ) -> None:
+        real = tmp_path / "real"
+        real.mkdir()
+        data = b"tracked content"
+        (real / "tracked.txt").write_bytes(data)
+        try:
+            (tmp_path / "alias").symlink_to(real, target_is_directory=True)
+        except OSError:
+            pytest.skip("symlinks not supported")
+        digest = hashlib.sha256(data).hexdigest()
+        hash_file = tmp_path / "checksums.sha256"
+        hash_file.write_text(f"{digest} *alias/tracked.txt\n", encoding="utf-8")
+        verify_model.verify(
+            hash_file.read_text(encoding="utf-8"), str(hash_file), str(tmp_path),
+            False, str(tmp_path), True, True, True,
+        )
+        _wait_verify_done(qtbot, verify_model)
+        assert "Passed: 1" in verify_model.logText
+        assert "New: 0" in verify_model.logText
+
+    @pytest.mark.skipif(
+        sys.platform == "win32" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+        reason="chmod cannot make a directory unreadable here",
+    )
+    def test_verify_reports_unreadable_folders_during_new_file_scan(
+        self,
+        qtbot: QtBot,
+        verify_model: VerifyViewModel,
+        populated_dir: Path,
+        hash_file_factory: Callable[..., Path],
+    ) -> None:
+        hash_file = hash_file_factory(populated_dir)
+        locked = populated_dir / "locked"
+        locked.mkdir()
+        (locked / "hidden.txt").write_text("unseen", encoding="utf-8")
+        locked.chmod(0)
+        try:
+            verify_model.verify(
+                hash_file.read_text(encoding="utf-8"), str(hash_file),
+                str(populated_dir), False, str(populated_dir), True, True, True,
+            )
+            _wait_verify_done(qtbot, verify_model)
+        finally:
+            locked.chmod(0o755)
+        assert "new-file scan incomplete" in verify_model.logText
+        assert "locked" in verify_model.logText
+        assert verify_model.report_path is not None
+        report_text = verify_model.report_path.read_text(encoding="utf-8")
+        assert "New-file scan incomplete" in report_text
+        assert "ERROR   locked" in report_text
 
     def test_verify_excludes_hash_file_from_new_detection(
         self,
