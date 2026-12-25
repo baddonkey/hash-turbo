@@ -2,7 +2,7 @@
 """Record a user-manual video: hashing real project files + verification.
 
 Workflow:
-  1. Hash tab — add the actual src/hash_turbo/core/ source directory
+  1. Hash tab — add a copy of the src/hash_turbo/core/ source directory
   2. Run SHA-256 hashing on those real Python files
   3. Switch to Verify tab, load the generated hash file
   4. Run verification — all files should pass
@@ -326,8 +326,12 @@ def _run_gui(
         for name, fallback in fallbacks.items():
             pos[name] = _vc.get_item_frac(root_window, name) or fallback
 
-    output_hash_file = tmp_dir / "output" / "checksums.sha256"
-    output_hash_file.parent.mkdir(parents=True, exist_ok=True)
+    # Hash a copy: by default the hash file is written next to the folder,
+    # which would otherwise be inside the source tree.
+    demo_dir = tmp_dir / "demo" / _SOURCE_DIR.name
+    shutil.copytree(_SOURCE_DIR, demo_dir, ignore=shutil.ignore_patterns("__pycache__"))
+    base_dir = hash_model.defaultBaseDir(str(demo_dir))
+    output_hash_file = Path(hash_model.defaultOutputPath(str(demo_dir), "sha256"))
 
     def step_init() -> None:
         _wall_start[0] = time.perf_counter()
@@ -342,9 +346,9 @@ def _run_gui(
         QTimer.singleShot(T_INTRO, step_add_folder)
 
     def step_add_folder() -> None:
-        folder_url = QUrl.fromLocalFile(str(_SOURCE_DIR)).toString()
+        folder_url = QUrl.fromLocalFile(str(demo_dir)).toString()
         hash_model.addFolder(folder_url)
-        log(f"Added folder: {_SOURCE_DIR.name}")
+        log(f"Added folder: {demo_dir.name}")
         t0 = _ms()
         cursor.move_to(t0 + 500,                        pos["addFolderBtn"])
         cursor.move_to(t0 + T_AFTER_ADD * 0.7, pos["hashBtn"])
@@ -359,7 +363,7 @@ def _run_gui(
     def step_start_hash() -> None:
         hash_model.startHash(
             "sha256", "gnu", True, True,
-            str(_SOURCE_DIR), str(output_hash_file),
+            base_dir, str(output_hash_file),
         )
         log("Hashing started…")
         QTimer.singleShot(100, step_wait_hash)
@@ -405,8 +409,8 @@ def _run_gui(
     def step_start_verify() -> None:
         content = output_hash_file.read_text(encoding="utf-8")
         verify_model.verify(
-            content, str(output_hash_file), str(_SOURCE_DIR),
-            True, str(_SOURCE_DIR), True, True, True,
+            content, str(output_hash_file), "",
+            False, "", True, True, True,
         )
         log("Verification started…")
         QTimer.singleShot(100, step_wait_verify)

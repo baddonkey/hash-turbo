@@ -249,6 +249,15 @@ def _run_gui(
         if header:
             header.setProperty("currentIndex", index)
 
+    def set_theme(theme: str) -> None:
+        """Switch the theme and its combo box without saving it to the user's settings."""
+        from PySide6.QtQuick import QQuickItem  # noqa: PLC0415
+        combo = root_window.findChildren(QQuickItem, "themeCombo")[0]
+        combo.setProperty("ready", False)  # keeps the combo from writing the setting
+        combo.setProperty("currentIndex", ["system", "light", "dark"].index(theme))
+        settings_model._theme = theme
+        settings_model.theme_changed.emit()
+
     def log(msg: str) -> None:
         print(f"  [{_ms() / 1000:6.1f}s] {msg}")
 
@@ -268,8 +277,7 @@ def _run_gui(
 
     def step_init() -> None:
         _wall_start[0] = time.perf_counter()
-        settings_model._theme = "light"
-        settings_model.theme_changed.emit()
+        set_theme("light")
         switch_tab(3)
         _resolve()
         frame_timer.start()
@@ -289,8 +297,7 @@ def _run_gui(
 
     def step_switch_dark() -> None:
         log("Switching to dark mode…")
-        settings_model._theme = "dark"
-        settings_model.theme_changed.emit()
+        set_theme("dark")
         t0 = _ms()
         cursor.move_to(t0 + 700,                pos["themeCombo"])
         cursor.move_to(t0 + T_DARK_HOLD * 0.4, _POS_DEFAULTS_GROUP)
@@ -306,8 +313,7 @@ def _run_gui(
 
     def step_switch_light() -> None:
         log("Switching back to light mode…")
-        settings_model._theme = "light"
-        settings_model.theme_changed.emit()
+        set_theme("light")
         t0 = _ms()
         cursor.move_to(t0 + 700,            pos["themeCombo"])
         cursor.move_to(t0 + T_LIGHT * 0.5, _POS_DEFAULTS_GROUP)
