@@ -35,6 +35,7 @@ class VerifyOptions:
     detect_new: bool
     flexible_ws: bool
     binary_only: bool
+    ignore_outside_folder: bool = True
 
 
 class VerifyViewModel(ViewModelBase):
@@ -79,6 +80,7 @@ class VerifyViewModel(ViewModelBase):
         self._failed = 0
         self._missing = 0
         self._last_new_files: list[str] = []
+        self._scan_limit_note = ""
         self._report_path: Path | None = None
         self._output_dir: str = ""
         self._worker: VerifyWorker | None = None
@@ -221,7 +223,7 @@ class VerifyViewModel(ViewModelBase):
 
         Thread(target=_read, daemon=True).start()
 
-    @Slot(str, str, str, bool, str, bool, bool, bool)
+    @Slot(str, str, str, bool, str, bool, bool, bool, bool)
     def verify(  # noqa: N802
         self,
         content: str,
@@ -232,6 +234,7 @@ class VerifyViewModel(ViewModelBase):
         detect_new: bool,
         flexible_ws: bool,
         binary_only: bool,
+        ignore_outside_folder: bool = True,
     ) -> None:
         """Parse entries and start background verification."""
         effective_content = self._loaded_content if self._loaded_content is not None else content
@@ -245,6 +248,7 @@ class VerifyViewModel(ViewModelBase):
             detect_new=detect_new,
             flexible_ws=flexible_ws,
             binary_only=binary_only,
+            ignore_outside_folder=ignore_outside_folder,
         )
         self._start_verify(opts)
 
@@ -255,6 +259,10 @@ class VerifyViewModel(ViewModelBase):
         The Hash view stores the hashes of ``photos/`` in ``photos.<algo>``
         next to that folder.  For such a file, unrelated siblings of the
         folder must not be reported as new files.
+
+        Everything after the folder name and a dot is ignored, so
+        ``photos.sanitized.sha256`` matches as well.  Comparing against the
+        folder name keeps folders that contain dots (``v1.0/``) working.
         """
         tops: set[str] = set()
         for entry in entries:
@@ -265,7 +273,9 @@ class VerifyViewModel(ViewModelBase):
         if len(tops) != 1:
             return None
         folder = tops.pop()
-        if folder in ("", "..") or folder.casefold() != hash_file.stem.casefold():
+        if folder in ("", ".."):
+            return None
+        if not hash_file.name.casefold().startswith(f"{folder}.".casefold()):
             return None
         return folder
 
@@ -328,8 +338,19 @@ class VerifyViewModel(ViewModelBase):
         exclude_filter = ExcludeFilter(patterns) if patterns else None
 
         new_files_subdir: str | None = None
-        if opts.hash_file_path and not (opts.custom_base and opts.base_dir):
+        if (
+            opts.ignore_outside_folder
+            and opts.hash_file_path
+            and not (opts.custom_base and opts.base_dir)
+        ):
             new_files_subdir = self._folder_described_by(Path(opts.hash_file_path), entries)
+
+        self._scan_limit_note = ""
+        if opts.detect_new and new_files_subdir:
+            self._scan_limit_note = _(
+                "Hash file is named after folder \"{}\": new files outside it are ignored"
+            ).format(new_files_subdir)
+            self._append_log(self._scan_limit_note)
 
         exclude_paths: list[Path] = []
         if opts.hash_file_path:
@@ -599,6 +620,7 @@ class VerifyViewModel(ViewModelBase):
             missing=missing,
             new_files=new_files,
             scan_errors=scan_errors,
+            scan_limit_note=self._scan_limit_note,
             translate=_,
         )
         try:

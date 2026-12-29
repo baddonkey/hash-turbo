@@ -30,6 +30,10 @@ from PySide6.QtWebEngineQuick import QtWebEngineQuick
 
 SCREENSHOT_DIR = _project_root / "docs" / "screenshots"
 
+# The GUI shows full paths, so the sample data must not live in a folder that
+# contains the user name (as the temp and home folders do).
+DEMO_DIR = Path("C:/Demo") if sys.platform == "win32" else Path("/tmp/demo")
+
 VIEW_NAMES = ["hash-view", "verify-view", "sanitize-view", "settings-view"]
 
 # -- Sample data -----------------------------------------------------------
@@ -74,8 +78,9 @@ def _create_sample_dir(base: Path) -> Path:
 def main() -> None:
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Create temp directory with sample data
-    tmp_dir = Path(tempfile.mkdtemp(prefix="hash-turbo-screenshots-"))
+    # Fails if the folder exists, so that nobody's files are removed below.
+    tmp_dir = DEMO_DIR
+    tmp_dir.mkdir()
     sample_dir = tmp_dir / "project-files"
     sample_dir.mkdir(parents=True, exist_ok=True)
     _create_sample_dir(sample_dir)

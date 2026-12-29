@@ -6,10 +6,10 @@ import hashlib
 import os
 import sys
 from pathlib import Path
-from typing import Callable
+from typing import Any, Callable
 
 import pytest
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QMetaObject, QObject, QUrl
 from pytestqt.qtbot import QtBot
 
 from hash_turbo.gui.hash_view_model import HashViewModel
@@ -518,3 +518,100 @@ class TestPathCombinationsStress:
         assert verify_model.passed_count == 1_000
         assert verify_model.failed_count == 0
         assert verify_model.missing_count == 0
+
+
+class TestIgnoreNewFilesOutsideFolder:
+    """Limiting the new-file scan to the folder the hash file is named after."""
+
+    @pytest.mark.parametrize(
+        ("folder", "hash_name", "enabled", "limited"),
+        [
+            ("photos", "photos.sha256", True, True),
+            ("photos", "photos.sanitized.sha256", True, True),
+            ("photos", "Photos.SHA256", True, True),
+            ("v1.0", "v1.0.sha256", True, True),
+            ("v1.0", "v1.0.sanitized.sha256", True, True),
+            ("photos", "photos-backup.sha256", True, False),
+            ("photos", "checksums.sha256", True, False),
+            ("photos", "photos.sha256", False, False),
+        ],
+    )
+    def test_new_file_scan_limited_only_when_enabled_and_matching(
+        self,
+        qtbot: QtBot,
+        verify_model: VerifyViewModel,
+        tmp_path: Path,
+        folder: str,
+        hash_name: str,
+        enabled: bool,
+        limited: bool,
+    ) -> None:
+        target = tmp_path / folder
+        target.mkdir()
+        (target / "a.txt").write_bytes(b"a")
+        (target / "inside.txt").write_bytes(b"new")
+        (target / "sub").mkdir()
+        (target / "sub" / "nested.txt").write_bytes(b"new")
+        (tmp_path / "outside.txt").write_bytes(b"new")
+        hash_file = tmp_path / hash_name
+        content = f"{hashlib.sha256(b'a').hexdigest()} *{folder}/a.txt\n"
+        hash_file.write_text(content, encoding="utf-8")
+
+        verify_model.verify(
+            content, str(hash_file), "", False, "", True, True, True, enabled,
+        )
+        _wait_verify_done(qtbot, verify_model)
+
+        assert verify_model.passed_count == 1
+        assert "inside.txt" in verify_model.resultText
+        assert ("outside.txt" not in verify_model.resultText) is limited
+        assert str(Path(folder, "sub", "nested.txt")) in verify_model.resultText
+        hint = f'named after folder "{folder}"'
+        assert (hint in verify_model.logText) is limited
+        assert verify_model.report_path is not None
+        report = verify_model.report_path.read_text(encoding="utf-8")
+        assert (hint in report) is limited
+
+    def test_no_hint_when_new_file_detection_is_off(
+        self, qtbot: QtBot, verify_model: VerifyViewModel, tmp_path: Path,
+    ) -> None:
+        (tmp_path / "photos").mkdir()
+        (tmp_path / "photos" / "a.txt").write_bytes(b"a")
+        content = f"{hashlib.sha256(b'a').hexdigest()} *photos/a.txt\n"
+        hash_file = tmp_path / "photos.sha256"
+        hash_file.write_text(content, encoding="utf-8")
+
+        verify_model.verify(
+            content, str(hash_file), "", False, "", False, True, True, True,
+        )
+        _wait_verify_done(qtbot, verify_model)
+
+        assert "named after folder" not in verify_model.logText
+        assert verify_model.report_path is not None
+        report = verify_model.report_path.read_text(encoding="utf-8")
+        assert "named after folder" not in report
+
+    def test_unchecked_checkbox_scans_whole_base_dir(
+        self, qtbot: QtBot, qml_app: dict[str, Any], tmp_path: Path,
+    ) -> None:
+        (tmp_path / "photos").mkdir()
+        (tmp_path / "photos" / "a.txt").write_bytes(b"a")
+        (tmp_path / "outside.txt").write_bytes(b"new")
+        hash_file = tmp_path / "photos.sha256"
+        hash_file.write_text(
+            f"{hashlib.sha256(b'a').hexdigest()} *photos/a.txt\n", encoding="utf-8",
+        )
+        model = qml_app["verify_model"]
+        window = qml_app["window"]
+        check = window.findChild(QObject, "ignoreOutsideCheck")
+        button = window.findChild(QObject, "verifyBtn")
+        assert check.property("checked") is True
+
+        for checked, expected in ((True, "New: 0"), (False, "New: 1")):
+            check.setProperty("checked", checked)
+            with qtbot.waitSignal(model.fileLoaded, timeout=10_000):
+                model.loadFile(QUrl.fromLocalFile(str(hash_file)).toString())
+            qtbot.waitUntil(lambda: not model.isLoading, timeout=10_000)
+            QMetaObject.invokeMethod(button, "click")
+            _wait_verify_done(qtbot, model)
+            assert expected in model.logText

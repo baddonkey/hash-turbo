@@ -300,13 +300,22 @@ Page {
                         }
                     }
 
-                    RowLayout {
+                    Flow {
                         Layout.fillWidth: true
                         spacing: 16
                         CheckBox {
                             id: detectNewCheck
                             text: qsTr("Detect new files")
                             checked: true
+                        }
+                        CheckBox {
+                            id: ignoreOutsideCheck
+                            objectName: "ignoreOutsideCheck"
+                            text: qsTr("Ignore new files outside the folder")
+                            checked: true
+                            enabled: detectNewCheck.checked && !customBaseCheck.checked
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Applies only if the hash file is named after the folder, e.g. photos.sha256 for photos/")
                         }
                         CheckBox {
                             id: flexibleWsCheck
@@ -367,7 +376,8 @@ Page {
                                     outputDirField.text,
                                     detectNewCheck.checked,
                                     flexibleWsCheck.checked,
-                                    binaryOnlyCheck.checked
+                                    binaryOnlyCheck.checked,
+                                    ignoreOutsideCheck.checked
                                 )
                             }
                         }

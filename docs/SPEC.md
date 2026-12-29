@@ -172,9 +172,9 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 - Reload button to re-read a previously loaded file from disk
 - Read-only input preview (monospace) showing loaded hash entries (first 200 lines for large files)
 - Custom base directory override for resolving file paths
-- New-file detection covers the whole base directory; for a hash file named after the sibling folder it describes (`photos.sha256` for `photos/`), only that folder
+- New-file detection covers the whole base directory; for a hash file named after the sibling folder it describes (`photos.sha256` or `photos.sanitized.sha256` for `photos/`), only that folder, unless "Ignore new files outside the folder" is unchecked; the activity log and the report say when this limit is active
 - Entries are found whether the hash file uses `/` or `\`
-- Options: output folder, detect new files, flexible whitespace, binary mode only
+- Options: output folder, detect new files, ignore new files outside the folder, flexible whitespace, binary mode only
 - Visual pass/fail indicators per file (OK, FAIL, MISSING, NEW)
 - Progress bar with percentage during verification
 - Activity log with summary: passed, failed, missing, new; final line includes elapsed time
@@ -185,7 +185,7 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 - Reload button to re-read a previously loaded file from disk
 - Read-only input preview (monospace) showing loaded hash entries (first 200 lines for large files)
 - Options panel: output format, path separator, strip prefix, hash case, sort, deduplicate, normalize whitespace, line ending
-- Output file field — auto-filled as `<stem>-sanitized.<ext>` from the loaded file
+- Output file field — auto-filled as `<stem>.sanitized.<ext>` from the loaded file
 - Transform button applies all selected operations; result auto-saved to output file
 - Activity log showing completion status and elapsed time
 - Result displayed in a ListView with alternating row colors on a terminal-style black background
