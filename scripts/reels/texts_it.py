@@ -17,7 +17,7 @@ TRAINING = {
     "ver4": "Ma cosa succede se qualcosa va storto? Modifichiamo un file, eliminiamone un altro, e aggiungiamone uno nuovo.",
     "ver5": "Fai di nuovo clic su «Verifica». FAILED significa che il contenuto è cambiato. MISSING significa che il file non c'è più. E NEW significa che per questo file non esiste ancora un checksum.",
     "ver6": "Ogni verifica scrive anche un rapporto. Fai clic su «Apri rapporto» per leggerlo, oppure conservalo nel tuo archivio.",
-    "ver7": "I nuovi file vengono elencati solo se «Rileva nuovi file» è selezionato. I nuovi file fuori dalla cartella vengono ignorati se il file hash ne porta il nome. Deseleziona «Ignora i nuovi file fuori dalla cartella» per vedere anche quelli. Di solito puoi lasciare queste opzioni così come sono.",
+    "ver7": "I nuovi file vengono elencati solo se «Rileva nuovi file» è selezionato. Di solito puoi lasciare queste opzioni così come sono.",
     "san1": "I file hash di altri strumenti a volte sono un po' disordinati. A questo serve «Normalizza». Carica il file, proprio come prima.",
     "san2": "Questo contiene lunghi percorsi di Windows, checksum in lettere maiuscole, e una riga doppia.",
     "san3": "Scegli il formato di output, il separatore di percorso, e come vengono scritti i checksum. Puoi anche ordinare le righe per percorso.",

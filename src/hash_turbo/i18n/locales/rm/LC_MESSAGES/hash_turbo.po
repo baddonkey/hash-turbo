@@ -123,11 +123,6 @@ msgstr "Verificaziun… {} / {} datotecas"
 msgid "Verifying {} hash(es) against {}…"
 msgstr "Verificaziun da {} hash(es) cunter {}…"
 
-#: src/hash_turbo/gui/verify_view_model.py:351
-#, python-brace-format
-msgid "Hash file is named after folder \"{}\": new files outside it are ignored"
-msgstr "La datoteca da hash porta il num da l'ordinatur \"{}\": novas datotecas ordaifer vegnan ignoradas"
-
 #: src/hash_turbo/gui/verify_view_model.py:389
 #, python-brace-format
 msgid "Cancelled. {} file(s) verified."
@@ -214,10 +209,6 @@ msgstr "Algoritmus"
 #: QML
 msgid "Appearance"
 msgstr "Aspet"
-
-#: QML
-msgid "Applies only if the hash file is named after the folder, e.g. photos.sha256 for photos/"
-msgstr "Vala mo sche la datoteca da hash porta il num da l'ordinatur, p.ex. photos.sha256 per photos/"
 
 #: QML
 msgid "Auto-detected"
@@ -322,10 +313,6 @@ msgstr "Hash"
 #: QML
 msgid "Hash case:"
 msgstr "Scripziun gronda/pitschna:"
-
-#: QML
-msgid "Ignore new files outside the folder"
-msgstr "Ignorar novas datotecas ordaifer l'ordinatur"
 
 #: QML
 msgid "Input"

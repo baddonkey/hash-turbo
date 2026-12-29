@@ -37,21 +37,21 @@ def test_hash_writes_selected_separator_and_verify_shows_native(
     output = Path(hash_model.defaultOutputPath(str(folder), "sha256"))
     hash_model.addFolder(QUrl.fromLocalFile(str(folder)).toString())
     hash_model.startHash(
-        "sha256", "gnu", True, True, str(folder.parent), str(output), separator,
+        "sha256", "gnu", True, True, str(folder), str(output), separator,
     )
     qtbot.waitUntil(lambda: not hash_model.isHashing, timeout=10_000)
     content = output.read_text(encoding="utf-8")
-    assert content.endswith(f"*content{sep}sub{sep}a.txt\n")
+    assert content.endswith(f"*sub{sep}a.txt\n")
     (folder / "sub" / "new.txt").write_text("n", encoding="utf-8")
 
-    verify_model.verify(content, str(output), "", False, "", True, True, True)
+    verify_model.verify(content, str(output), str(folder), True, "", True, True, True)
     qtbot.waitUntil(lambda: not verify_model.isVerifying, timeout=10_000)
 
     assert verify_model.passed_count == 1
-    new_line = f"NEW     {Path('content', 'sub', 'new.txt')}"
+    new_line = f"NEW     {Path('sub', 'new.txt')}"
     assert verify_model.resultText.splitlines()[1:] == [new_line]
     if separator == "posix" or os.sep == "\\":
-        ok_line = f"OK      {Path('content', 'sub', 'a.txt')}"
+        ok_line = f"OK      {Path('sub', 'a.txt')}"
         assert verify_model.resultText.splitlines()[0] == ok_line
     assert verify_model.report_path is not None
     report = verify_model.report_path.read_text(encoding="utf-8")
@@ -86,7 +86,7 @@ def test_added_folder_fields_use_native_separator(
 
     window = qml_app["window"]
     assert qml_app["hash_model"].pendingDisplay == str(folder)
-    assert _child(window, "hashBaseDirField").property("text") == str(folder.parent)
+    assert _child(window, "hashBaseDirField").property("text") == str(folder)
     assert _child(window, "hashOutputField").property("text") == str(folder) + ".sha256"
 
 

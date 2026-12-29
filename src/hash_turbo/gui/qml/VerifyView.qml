@@ -19,10 +19,14 @@ Page {
 
     Connections {
         target: verifyModel
-        function onFileLoaded(content, path) {
+        function onFileLoaded(content, path, baseDir) {
             pasteArea.text = content
+            // Reloading the same file keeps the base dir chosen by the user.
+            if (path !== loadedHashFilePath) {
+                baseDirField.text = baseDir
+                customBaseCheck.checked = baseDir !== verifyModel.parentDir(path)
+            }
             loadedHashFilePath = path
-            baseDirField.text = verifyModel.parentDir(path)
             if (!outputDirField.text) outputDirField.text = verifyModel.parentDir(path)
         }
     }
@@ -194,12 +198,16 @@ Page {
 
                         CheckBox {
                             id: customBaseCheck
+                            objectName: "customBaseCheck"
                             enabled: !root.busy
                             text: qsTr("Custom base dir")
+                            // Unchecked means the hash file's folder; show what is used.
+                            onToggled: if (!checked) baseDirField.text = verifyModel.parentDir(loadedHashFilePath)
                         }
 
                         TextField {
                             id: baseDirField
+                            objectName: "verifyBaseDirField"
                             Layout.fillWidth: true
                             Layout.preferredHeight: 38
                             placeholderText: customBaseCheck.checked ? "" : qsTr("Auto-detected")
@@ -309,15 +317,6 @@ Page {
                             checked: true
                         }
                         CheckBox {
-                            id: ignoreOutsideCheck
-                            objectName: "ignoreOutsideCheck"
-                            text: qsTr("Ignore new files outside the folder")
-                            checked: true
-                            enabled: detectNewCheck.checked && !customBaseCheck.checked
-                            ToolTip.visible: hovered
-                            ToolTip.text: qsTr("Applies only if the hash file is named after the folder, e.g. photos.sha256 for photos/")
-                        }
-                        CheckBox {
                             id: flexibleWsCheck
                             text: qsTr("Flexible whitespace")
                             checked: true
@@ -376,8 +375,7 @@ Page {
                                     outputDirField.text,
                                     detectNewCheck.checked,
                                     flexibleWsCheck.checked,
-                                    binaryOnlyCheck.checked,
-                                    ignoreOutsideCheck.checked
+                                    binaryOnlyCheck.checked
                                 )
                             }
                         }

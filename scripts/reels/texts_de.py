@@ -17,7 +17,7 @@ TRAINING = {
     "ver4": "Aber was, wenn etwas schiefgeht? Wir ändern eine Datei, löschen eine andere, und fügen eine neue hinzu.",
     "ver5": "Klicken Sie nochmals auf «Verifizieren». FAILED bedeutet, dass sich der Inhalt geändert hat. MISSING bedeutet, dass die Datei fehlt. Und NEW bedeutet, dass es für diese Datei noch keine Prüfsumme gibt.",
     "ver6": "Jede Überprüfung schreibt auch einen Bericht. Klicken Sie auf «Bericht öffnen», um ihn zu lesen, oder bewahren Sie ihn für Ihre Unterlagen auf.",
-    "ver7": "Neue Dateien werden nur gemeldet, wenn «Neue Dateien erkennen» aktiviert ist. Neue Dateien ausserhalb des Ordners werden ignoriert, wenn die Hash-Datei nach ihm benannt ist. Deaktivieren Sie «Neue Dateien ausserhalb des Ordners ignorieren», um auch diese zu sehen. Normalerweise können Sie diese Optionen so lassen, wie sie sind.",
+    "ver7": "Neue Dateien werden nur gemeldet, wenn «Neue Dateien erkennen» aktiviert ist. Normalerweise können Sie diese Optionen so lassen, wie sie sind.",
     "san1": "Hash-Dateien aus anderen Werkzeugen sind manchmal etwas unordentlich. Dafür gibt es «Bereinigen». Laden Sie die Datei, genau wie vorhin.",
     "san2": "Diese hier enthält lange Windows-Pfade, Prüfsummen in Grossbuchstaben, und eine doppelte Zeile.",
     "san3": "Wählen Sie das Ausgabeformat, den Pfadtrenner, und die Schreibweise der Prüfsummen. Sie können die Zeilen auch nach Pfad sortieren.",

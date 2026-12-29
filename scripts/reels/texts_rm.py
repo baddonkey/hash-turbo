@@ -20,7 +20,7 @@ TRAINING = {
     "ver4": "Ma tge capita, sch'insatge va mal? Nus midain ina datoteca, stizzain in'autra, ed agiuntain ina nova.",
     "ver5": "Cliccai anc ina giada sin «Verifitgar». FAILED signifitga ch'il cuntegn ha midà. MISSING signifitga che la datoteca manca. E NEW signifitga ch'i na dat anc nagina summa da controlla per questa datoteca.",
     "ver6": "Mintga controlla scriva er in rapport. Cliccai sin «Avrir il rapport» per al leger, u al tegnai en Voss archiv.",
-    "ver7": "Novas datotecas vegnan mo mussadas, sche «Reconuscher novas datotecas» è activà. Novas datotecas ordaifer l'ordinatur vegnan ignoradas, sche la datoteca da hash porta ses num. Deactivai «Ignorar novas datotecas ordaifer l'ordinatur» per vesair era quellas. Normalmain pudais Vus laschar questas opziuns sco ch'ellas èn.",
+    "ver7": "Novas datotecas vegnan mo mussadas, sche «Reconuscher novas datotecas» è activà. Normalmain pudais Vus laschar questas opziuns sco ch'ellas èn.",
     "san1": "Datotecas da hash d'auters programs èn mintgatant in pau dischurdinadas. Per quai datti «Purifitgar». Chargiai la datoteca, gist sco avant.",
     "san2": "Questa ha lungas sendas da Windows, summas da controlla en bustabs gronds, ed ina lingia dubla.",
     "san3": "Tschernai il format da sortida, il separatur da la senda, e co che las summas vegnan scrittas. Vus pudais er zavrar las lingias tenor senda.",

@@ -88,12 +88,12 @@ Add files to hash using any of these methods:
 - **Add Folder** button — opens a folder picker to add an entire directory
 - **Drag and drop** — drop files or folders onto the drop zone
 
-The drop zone displays the number of pending items and lists their paths. When you add a folder, the **Base dir** field auto-fills with its parent folder.
+The drop zone displays the number of pending items and lists their paths. When you add a folder, the **Base dir** field auto-fills with that folder.
 
 ##### Options
 
 - **Relative paths** checkbox — when checked, paths in the output hash file are relative to the base directory (default: checked)
-- **Base dir** field — the root directory for computing relative paths; auto-detected as the parent of the added folder (the folder itself if the parent is not writable)
+- **Base dir** field — the root directory for computing relative paths; auto-filled with the added folder
 - **Recursive** checkbox — scan subdirectories (default: checked)
 
 #### Parameters
@@ -140,8 +140,8 @@ The loaded file name is displayed in the drop zone and can be clicked to open it
 
 ##### Options
 
-- **Custom base dir** checkbox — override the auto-detected base directory for resolving file paths
-- Base directory field — where to look for the files listed in the hash file (defaults to the hash file's parent directory)
+- **Custom base dir** checkbox — look for the listed files in the folder shown in the field instead of the folder containing the hash file
+- Base directory field — where to look for the files listed in the hash file. When you load a hash file that sits next to the folder it is named after (e.g. `photos.sha256` or `photos.sanitized.sha256` next to `photos/`), **Custom base dir** is checked and this field is preset to that folder, unless the listed paths are relative to the hash file's own folder. You can change both before verifying; reloading the same file keeps your choice.
 
 #### Input
 
@@ -151,7 +151,6 @@ A read-only monospace text area showing the content of the loaded hash file. For
 
 - **Output folder** — directory for verification report output (defaults to the hash file's parent)
 - **Detect new files** — scan the base directory for files not listed in the hash file (default: checked)
-- **Ignore new files outside the folder** — if the hash file is named after the folder it describes, report new files only inside that folder (including its subfolders) and ignore new files elsewhere in the base directory (default: checked). The hash file name must start with the folder name followed by a dot, e.g. `photos.sha256` or `photos.sanitized.sha256` next to `photos/`, and all entries must be inside that folder; otherwise the option has no effect. The log and the report show a message when it is applied. Not available with **Custom base dir** or when **Detect new files** is off
 - **Flexible whitespace** — accept tabs and multiple spaces in GNU format entries (default: checked)
 - **Binary mode only** — always hash in binary mode, ignoring the text/binary indicator (default: checked)
 
@@ -366,6 +365,9 @@ hash-turbo verify checksums.sha256
 
 # Strict mode — fail on missing files
 hash-turbo verify checksums.sha256 --strict
+
+# Verify a hash file created by the GUI next to the hashed folder
+hash-turbo verify photos.sha256 --base-dir photos
 
 # Quiet mode — only show failures
 hash-turbo verify checksums.sha256 -q

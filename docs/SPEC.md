@@ -160,7 +160,7 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 - Format selector (GNU / BSD)
 - Path separator selector (POSIX / Windows) for the paths written to the hash file
 - Recursive checkbox (checked by default) — controls whether subdirectories are scanned
-- Relative paths checkbox with configurable base directory
+- Relative paths checkbox with configurable base directory (auto-filled with the selected folder)
 - Output file field for writing results to a hash file (auto-filled from folder selection as `<parent>/<folder>.<algorithm>`, next to the hashed folder so its contents stay untouched); browse button opens a save dialog with location and name prefilled
 - Progress bar with percentage and current file name
 - Rolling results terminal (monospace, last 200 lines) showing hash output in selected format
@@ -171,10 +171,10 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 - Load a hash file via file picker or drag-and-drop onto a drop zone
 - Reload button to re-read a previously loaded file from disk
 - Read-only input preview (monospace) showing loaded hash entries (first 200 lines for large files)
-- Custom base directory override for resolving file paths
-- New-file detection covers the whole base directory; for a hash file named after the sibling folder it describes (`photos.sha256` or `photos.sanitized.sha256` for `photos/`), only that folder, unless "Ignore new files outside the folder" is unchecked; the activity log and the report say when this limit is active
+- Custom base directory override for resolving file paths; preset on load to the sibling folder the hash file is named after (`photos.sha256` or `photos.sanitized.sha256` for `photos/`), unless the entries resolve relative to the hash file's own directory. The preset only fills the field; verification uses the field as shown
+- New-file detection covers the whole base directory
 - Entries are found whether the hash file uses `/` or `\`
-- Options: output folder, detect new files, ignore new files outside the folder, flexible whitespace, binary mode only
+- Options: output folder, detect new files, flexible whitespace, binary mode only
 - Visual pass/fail indicators per file (OK, FAIL, MISSING, NEW)
 - Progress bar with percentage during verification
 - Activity log with summary: passed, failed, missing, new; final line includes elapsed time

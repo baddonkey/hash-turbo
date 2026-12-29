@@ -132,34 +132,21 @@ class HashViewModel(ViewModelBase):
         """Convert a file URL to a local path with native separators."""
         return QDir.toNativeSeparators(QUrl(url).toLocalFile())
 
-    @Slot(str, result=str)
-    def defaultBaseDir(self, folder: str) -> str:  # noqa: N802
-        """Return the default base directory for hashing *folder*.
+    @Slot(str, str, result=str)
+    def defaultOutputPath(self, folder: str, algorithm: str) -> str:  # noqa: N802
+        """Return the default hash file path for hashing *folder*.
 
-        This is the parent folder, so the hash file can live next to the
-        hashed folder instead of inside it.  It is also where the hash
-        file goes by default, because verification resolves entries
-        relative to the hash file's own directory.  Falls back to
-        *folder* itself when the parent is missing (drive root) or not
+        The file goes next to the folder and is named after it, so the
+        folder itself stays untouched and sibling folders do not overwrite
+        each other's hash files.  Falls back to ``checksums.<algorithm>``
+        inside *folder* when the parent is missing (drive root) or not
         writable (e.g. a mounted volume).
         """
         path = Path(folder)
         parent = path.parent
         if parent == path or not os.access(parent, os.W_OK):
-            return str(path)
-        return str(parent)
-
-    @Slot(str, str, result=str)
-    def defaultOutputPath(self, folder: str, algorithm: str) -> str:  # noqa: N802
-        """Return the default hash file path for hashing *folder*.
-
-        Next to the folder the file is named after it, so that hashing
-        sibling folders does not overwrite each other's hash files.
-        """
-        path = Path(folder)
-        base = Path(self.defaultBaseDir(folder))
-        stem = "checksums" if base == path else path.name
-        return str(base / f"{stem}.{algorithm}")
+            return str(path / f"checksums.{algorithm}")
+        return str(parent / f"{path.name}.{algorithm}")
 
     @Slot(str, str, str, result=QUrl)
     def outputDialogFile(  # noqa: N802

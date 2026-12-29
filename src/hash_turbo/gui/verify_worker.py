@@ -37,7 +37,6 @@ class VerifyWorker(QThread):
         binary_only: bool = True,
         exclude_filter: ExcludeFilter | None = None,
         exclude_paths: Sequence[Path] | None = None,
-        new_files_subdir: str | None = None,
         retry_policy: RetryPolicy | None = None,
         drive_probe: DriveProbe | None = None,
         parent: QObject | None = None,
@@ -52,7 +51,6 @@ class VerifyWorker(QThread):
         if exclude_paths:
             for ep in exclude_paths:
                 self._exclude_paths.add(os.path.realpath(ep).casefold())
-        self._new_files_subdir = new_files_subdir
         self._cancel_event = threading.Event()
         self._retry_policy = retry_policy or RetryPolicy()
         self._drive_probe = drive_probe
@@ -151,8 +149,6 @@ class VerifyWorker(QThread):
     def _scan_new_files(self) -> None:
         """Find files anywhere under the base directory that have no hash entry.
 
-        The scan is limited to ``new_files_subdir`` when that was given.
-
         Entries are tracked under both their manifest path and their
         symlink-resolved path, matching how verification resolves them, so
         a file verified via ``alias/x`` is not reported as new under
@@ -193,8 +189,7 @@ class VerifyWorker(QThread):
             _log.warning("New-file scan could not read %s: %s", path, err.strerror)
             errors.append(f"{label}: {err.strerror or err}")
 
-        scan_root = base_real / self._new_files_subdir if self._new_files_subdir else base_real
-        for dirpath, dirnames, filenames in os.walk(scan_root, onerror=_on_walk_error):
+        for dirpath, dirnames, filenames in os.walk(base_real, onerror=_on_walk_error):
             if self._cancel_event.is_set():
                 break
             dirnames.sort()
