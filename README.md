@@ -22,6 +22,20 @@ hash-turbo verify checksums.sha256
 
 See the [user manual](docs/user-manual.md) ([PDF](docs/user-manual.pdf)) for the GUI, CLI, and manifest formats.
 
+## Videos
+
+A short overview and a step-by-step training video for version 1.0.4. The links download the videos.
+
+| Language | Overview | Training |
+|---|---|---|
+| English | [0:50](https://github.com/baddonkey/hash-turbo/releases/download/v1.0.4/hash-turbo-Reel.mp4) | [4:19](https://github.com/baddonkey/hash-turbo/releases/download/v1.0.4/hash-turbo-Training.mp4) |
+| Deutsch | [0:59](https://github.com/baddonkey/hash-turbo/releases/download/v1.0.4/hash-turbo-Reel.de.mp4) | [5:21](https://github.com/baddonkey/hash-turbo/releases/download/v1.0.4/hash-turbo-Training.de.mp4) |
+| Français | [0:48](https://github.com/baddonkey/hash-turbo/releases/download/v1.0.4/hash-turbo-Reel.fr.mp4) | [4:18](https://github.com/baddonkey/hash-turbo/releases/download/v1.0.4/hash-turbo-Training.fr.mp4) |
+| Italiano | [0:50](https://github.com/baddonkey/hash-turbo/releases/download/v1.0.4/hash-turbo-Reel.it.mp4) | [4:19](https://github.com/baddonkey/hash-turbo/releases/download/v1.0.4/hash-turbo-Training.it.mp4) |
+| Rumantsch | [1:03](https://github.com/baddonkey/hash-turbo/releases/download/v1.0.4/hash-turbo-Reel.rm.mp4) | [5:24](https://github.com/baddonkey/hash-turbo/releases/download/v1.0.4/hash-turbo-Training.rm.mp4) |
+
+The Rumantsch videos have captions and music, but no voice.
+
 ## Development
 
 ```bash
