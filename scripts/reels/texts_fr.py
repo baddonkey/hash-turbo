@@ -17,7 +17,7 @@ TRAINING = {
     "ver4": "Mais que se passe-t-il en cas de problème ? Modifions un fichier, supprimons-en un autre, et ajoutons-en un nouveau.",
     "ver5": "Cliquez à nouveau sur « Vérifier ». FAILED signifie que le contenu a changé. MISSING signifie que le fichier a disparu. Et NEW signifie qu'il n'y a pas encore de somme de contrôle pour ce fichier.",
     "ver6": "Chaque vérification crée aussi un rapport. Cliquez sur « Ouvrir le rapport » pour le lire, ou gardez-le dans vos archives.",
-    "ver7": "Les nouveaux fichiers ne sont signalés que si « Détecter les nouveaux fichiers » est coché. En général, vous pouvez laisser ces options telles quelles.",
+    "ver7": "Les nouveaux fichiers ne sont signalés que si « Détecter les nouveaux fichiers » est coché. Les nouveaux fichiers hors du dossier sont ignorés si le fichier de hachage porte son nom. Décochez « Ignorer les nouveaux fichiers hors du dossier » pour les voir aussi. En général, vous pouvez laisser ces options telles quelles.",
     "san1": "Les fichiers de hachage d'autres outils sont parfois un peu désordonnés. C'est là que sert « Assainir ». Chargez le fichier, comme tout à l'heure.",
     "san2": "Celui-ci contient de longs chemins Windows, des sommes de contrôle en majuscules, et une ligne en double.",
     "san3": "Choisissez le format de sortie, le séparateur de chemin, et l'écriture des sommes de contrôle. Vous pouvez aussi trier les lignes par chemin.",

@@ -6,11 +6,12 @@ recording stops if your user name, your home folder or the folder of the reposit
 
 The captions are part of the picture, at the very bottom. There are no subtitle files.
 
-Languages: English, French (`fr`), Italian (`it`) and Rumantsch (`rm`), with the app in the same language. Kokoro has no voice
-for Rumantsch, so those videos have captions and music only.
+Languages: English, German (`de`), French (`fr`), Italian (`it`) and Rumantsch (`rm`), with the app in the same language.
+Kokoro does not speak German, so that voice comes from the online service of Microsoft Edge, which gets the spoken texts.
+There is no voice for Rumantsch, so those videos have captions and music only.
 
 Windows only, because of the fonts and `subst`: the invented files get a drive letter of their own while recording
-(`K:` to `P:` and `R:` to `W:`, which must be free). Everything generated goes to `scripts/reels/build` and `video-out`, which are
+(`J:` to `P:` and `R:` to `Y:`, which must be free). Everything generated goes to `scripts/reels/build` and `video-out`, which are
 not in Git.
 
 ## Setup
@@ -20,7 +21,7 @@ pip install -e .
 pip install av pillow numpy
 ```
 
-The voice needs `pip install kokoro-onnx soundfile`, best in an environment of its own. Download `kokoro-v1.0.onnx` and
+The voice needs `pip install kokoro-onnx soundfile` (German: `pip install edge-tts soundfile`), best in an environment of its own. Download `kokoro-v1.0.onnx` and
 `voices-v1.0.bin` from the [releases of kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx/releases) to
 `scripts/reels/build/kokoro`, or set `KOKORO_DIR` to their folder.
 

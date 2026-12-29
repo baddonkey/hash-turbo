@@ -1,4 +1,4 @@
-"""Renders a recording with captions, voice and music: compose.py reel|reel-tall|training[-fr|-it|-rm] OUTPUT.mp4
+"""Renders a recording with captions, voice and music: compose.py reel|reel-tall|training[-fr|-it|-rm|-de] OUTPUT.mp4
 With step ids, or all, after the output: still pictures instead of the video.
 
 The captions are part of the picture. There are no subtitle files and no subtitle tracks.

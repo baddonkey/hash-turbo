@@ -1,11 +1,11 @@
-"""What happens in the product reel: reel.py [fr|it|rm] [tall]"""
+"""What happens in the product reel: reel.py [fr|it|rm|de] [tall]"""
 import sys
 
 import rig
 from rig import tr
 
 TALL = "tall" in sys.argv
-rig.start("reel-tall" if TALL else "reel", "SNOP" if TALL else "RKLM")
+rig.start("reel-tall" if TALL else "reel", "SNOPY" if TALL else "RKLMX")
 folder = rig.make_files()
 messy = rig.make_messy()
 ui = rig.Ui(*((920, 1062) if TALL else (1400, 925)))

@@ -2,7 +2,7 @@
 import importlib
 import sys
 
-LANGS = ("en", "fr", "it", "rm")
+LANGS = ("en", "fr", "it", "rm", "de")
 LANG = next((a for a in sys.argv[1:] if a in LANGS), "en")
 SUFFIX = "" if LANG == "en" else f"-{LANG}"      # of everything in build
 
@@ -28,7 +28,7 @@ TRAINING = {
     "ver4": "But what if something goes wrong? Let's change one file, delete another, and add a new one.",
     "ver5": "Click Verify again. Failed means that the content has changed. Missing means that the file is gone. And New means that there is no checksum for this file yet.",
     "ver6": "Every check also writes a report. Click Open Report to read it, or keep it for your records.",
-    "ver7": "New files are only listed while Detect new files is ticked. You can usually leave these options as they are.",
+    "ver7": "New files are only listed while Detect new files is ticked. New files outside the folder are ignored if the checksum file is named after it. Untick Ignore new files outside the folder to see those, too. You can usually leave these options as they are.",
     "san1": "Checksum files from other tools are sometimes a bit messy. That's what Sanitize is for. Load the file, just like before.",
     "san2": "This one has long Windows paths, checksums in capital letters, and a duplicate line.",
     "san3": "Choose the output format, the path separator, and how the checksums are written. You can also sort the lines by path.",

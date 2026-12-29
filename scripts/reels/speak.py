@@ -1,5 +1,6 @@
-"""Speaks the texts with Kokoro, and writes when each sentence is spoken: speak.py [fr|it|rm] [training|reel]
+"""Speaks the texts with Kokoro, and writes when each sentence is spoken: speak.py [fr|it|rm|de] [training|reel]
 
+Kokoro does not speak German, so that voice comes from the online service of Microsoft Edge (edge-tts).
 There is no voice for Rumantsch: its sentences only get the time needed to read them.
 """
 import json
@@ -13,7 +14,8 @@ from texts import LANG, SUFFIX, load
 BUILD = Path(__file__).resolve().parent / "build"
 MODEL = Path(os.environ.get("KOKORO_DIR", BUILD / "kokoro"))
 GAP = .28
-VOICES = {"en": ("bf_lily", "en-gb"), "fr": ("ff_siwis", "fr-fr"), "it": ("if_sara", "it")}
+VOICES = {"en": ("bf_lily", "en-gb"), "fr": ("ff_siwis", "fr-fr"), "it": ("if_sara", "it"),
+          "de": ("de-DE-KatjaNeural", "edge")}
 
 
 def spoken(text):
@@ -27,13 +29,26 @@ def sentences(text):
     return re.split(r"(?<=[.!?:])[ ]+", text)
 
 
+def speak_edge(text, name, kind):
+    import io
+
+    import edge_tts
+    import soundfile as sf
+    parts = edge_tts.Communicate(text, name, rate="+0%" if kind == "reel" else "-4%").stream_sync()
+    a, rate = sf.read(io.BytesIO(b"".join(p["data"] for p in parts if p["type"] == "audio")), dtype="float32")
+    return a.copy(), rate
+
+
 def speak(voice, part, kind):
     import numpy as np
     name, lang = VOICES[LANG]
-    sounds = voice.tokenizer.phonemize(spoken(part), lang)
-    if "(" in sounds:                       # a change of language, which would be read out
-        sys.exit(f"Add to SPOKEN: {part} {sounds}")
-    a, rate = voice.create(sounds, voice=name, speed=1.0 if kind == "reel" else .96, lang=lang, is_phonemes=True)
+    if lang == "edge":
+        a, rate = speak_edge(spoken(part), name, kind)
+    else:
+        sounds = voice.tokenizer.phonemize(spoken(part), lang)
+        if "(" in sounds:                   # a change of language, which would be read out
+            sys.exit(f"Add to SPOKEN: {part} {sounds}")
+        a, rate = voice.create(sounds, voice=name, speed=1.0 if kind == "reel" else .96, lang=lang, is_phonemes=True)
     loud = np.where(np.abs(a) > .006)[0]
     a = a[max(0, loud[0] - 240):loud[-1] + 1800]
     a[-600:] *= np.linspace(1, 0, 600)
@@ -50,8 +65,10 @@ def main(kind):
     if LANG in VOICES:
         import numpy as np
         import soundfile as sf
-        from kokoro_onnx import Kokoro
-        voice = Kokoro(str(MODEL / "kokoro-v1.0.onnx"), str(MODEL / "voices-v1.0.bin"))
+        voice = None
+        if VOICES[LANG][1] != "edge":
+            from kokoro_onnx import Kokoro
+            voice = Kokoro(str(MODEL / "kokoro-v1.0.onnx"), str(MODEL / "voices-v1.0.bin"))
     info = {}
     for key in english:
         out, cues, t = [], [], 0.0

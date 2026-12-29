@@ -1,11 +1,11 @@
-"""What happens in the training video: training.py [fr|it|rm]"""
+"""What happens in the training video: training.py [fr|it|rm|de]"""
 import hashlib
 
 import rig
 from rig import tr
 from texts import load
 
-rig.start("training", "TUVW")
+rig.start("training", "TUVWJ")
 folder = rig.make_files()
 messy = rig.make_messy()
 ui = rig.Ui(1400, 925)
@@ -132,6 +132,10 @@ r.step("t_ver7")
 r.move(ui.label(tr("Detect new files")))
 r.highlight(ui.label(tr("Detect new files")), start=.8, end=r.at(1), pad=2)
 r.cue(1)
+outside = ui.label(tr("Ignore new files outside the folder"))
+r.move(outside)
+r.highlight(outside, start=r.at(1), end=r.at(3), pad=2)
+r.cue(3)
 r.move(ui.label(tr("Binary mode only")), 1.2)
 
 r.step("t_san1")
