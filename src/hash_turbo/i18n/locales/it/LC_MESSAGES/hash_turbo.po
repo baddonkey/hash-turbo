@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hash-turbo 1.0.2\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-25 02:48+0100\n"
+"POT-Creation-Date: 2026-12-29 12:29+0100\n"
 "PO-Revision-Date: 2026-04-11 13:21+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: it\n"
@@ -45,7 +45,7 @@ msgstr "{} file trovato/i. Hashing…"
 
 #: src/hash_turbo/gui/hash_view_model.py:459
 #: src/hash_turbo/gui/sanitize_view_model.py:227
-#: src/hash_turbo/gui/verify_view_model.py:545
+#: src/hash_turbo/gui/verify_view_model.py:558
 #, python-brace-format
 msgid "Completed in {:.2f}s"
 msgstr "Completato in {:.2f}s"
@@ -67,7 +67,7 @@ msgstr "Fatto. {} voci."
 
 #: src/hash_turbo/gui/sanitize_view_model.py:236
 #: src/hash_turbo/gui/sanitize_view_model.py:237
-#: src/hash_turbo/gui/verify_view_model.py:560
+#: src/hash_turbo/gui/verify_view_model.py:573
 #, python-brace-format
 msgid "Error: {}"
 msgstr "Errore: {}"
@@ -108,56 +108,56 @@ msgstr "Nuovi file (nessuna voce hash):"
 msgid "New-file scan incomplete, could not read:"
 msgstr "Ricerca di nuovi file incompleta, impossibile leggere:"
 
-#: src/hash_turbo/gui/verify_view_model.py:284
+#: src/hash_turbo/gui/verify_view_model.py:293
 msgid "Error: could not parse hash entries"
 msgstr "Errore: impossibile analizzare le voci hash"
 
-#: src/hash_turbo/gui/verify_view_model.py:316
-#: src/hash_turbo/gui/verify_view_model.py:445
+#: src/hash_turbo/gui/verify_view_model.py:325
+#: src/hash_turbo/gui/verify_view_model.py:458
 #, python-brace-format
 msgid "Verifying… {} / {} files"
 msgstr "Verifica… {} / {} file"
 
-#: src/hash_turbo/gui/verify_view_model.py:324
+#: src/hash_turbo/gui/verify_view_model.py:333
 #, python-brace-format
 msgid "Verifying {} hash(es) against {}…"
 msgstr "Verifica di {} hash contro {}…"
 
-#: src/hash_turbo/gui/verify_view_model.py:368
+#: src/hash_turbo/gui/verify_view_model.py:381
 #, python-brace-format
 msgid "Cancelled. {} file(s) verified."
 msgstr "Annullato. {} file verificato/i."
 
-#: src/hash_turbo/gui/verify_view_model.py:432
+#: src/hash_turbo/gui/verify_view_model.py:445
 msgid "Detecting new files…"
 msgstr "Rilevamento nuovi file…"
 
-#: src/hash_turbo/gui/verify_view_model.py:440
+#: src/hash_turbo/gui/verify_view_model.py:453
 #, python-brace-format
 msgid "Verified {}/{}. Scanning for new files…"
 msgstr "{}/{} verificato/i. Ricerca nuovi file…"
 
-#: src/hash_turbo/gui/verify_view_model.py:447
+#: src/hash_turbo/gui/verify_view_model.py:460
 #, python-brace-format
 msgid "{} passed"
 msgstr "{} superato/i"
 
-#: src/hash_turbo/gui/verify_view_model.py:449
+#: src/hash_turbo/gui/verify_view_model.py:462
 #, python-brace-format
 msgid "{} failed"
 msgstr "{} fallito/i"
 
-#: src/hash_turbo/gui/verify_view_model.py:451
+#: src/hash_turbo/gui/verify_view_model.py:464
 #, python-brace-format
 msgid "{} missing"
 msgstr "{} mancante/i"
 
-#: src/hash_turbo/gui/verify_view_model.py:536
+#: src/hash_turbo/gui/verify_view_model.py:549
 #, python-brace-format
 msgid "Warning: new-file scan incomplete, {} folder(s) could not be read:"
 msgstr "Avviso: ricerca di nuovi file incompleta, impossibile leggere {} cartella/e:"
 
-#: src/hash_turbo/gui/verify_view_model.py:547
+#: src/hash_turbo/gui/verify_view_model.py:560
 #, python-brace-format
 msgid "Done. Passed: {}  Failed: {}  Missing: {}  New: {}"
 msgstr "Fatto. Superati: {}  Falliti: {}  Mancanti: {}  Nuovi: {}"
@@ -343,6 +343,10 @@ msgid "Log"
 msgstr "Registro"
 
 #: QML
+msgid "Look for new files only in the folder the hash file is named after"
+msgstr "Cerca nuovi file solo nella cartella da cui il file hash prende il nome"
+
+#: QML
 msgid "Lowercase"
 msgstr "Minuscole"
 
@@ -357,6 +361,10 @@ msgstr "Normalizza spaziatura"
 #: QML
 msgid "One pattern per line. Prefix with re: for regex."
 msgstr "Un pattern per riga. Prefisso re: per espressioni regolari."
+
+#: QML
+msgid "Only in matching folder"
+msgstr "Solo nella cartella corrispondente"
 
 #: QML
 msgid "Open"

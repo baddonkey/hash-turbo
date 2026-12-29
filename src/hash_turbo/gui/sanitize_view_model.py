@@ -179,11 +179,11 @@ class SanitizeViewModel(ViewModelBase):
 
     @Slot(str, result=str)
     def defaultOutputPath(self, input_path: str) -> str:  # noqa: N802
-        """Derive a default output path: ``<stem>-sanitized.<suffix>``."""
+        """Derive a default output path: ``<stem>.sanitized.<suffix>``."""
         if not input_path:
             return ""
         p = Path(input_path)
-        return str(p.with_stem(p.stem + "-sanitized"))
+        return str(p.with_stem(p.stem + ".sanitized"))
 
     @Slot(str)
     def openHashFile(self, path: str) -> None:  # noqa: N802

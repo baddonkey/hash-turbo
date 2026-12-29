@@ -300,13 +300,22 @@ Page {
                         }
                     }
 
-                    RowLayout {
+                    Flow {
                         Layout.fillWidth: true
                         spacing: 16
                         CheckBox {
                             id: detectNewCheck
                             text: qsTr("Detect new files")
                             checked: true
+                        }
+                        CheckBox {
+                            id: matchingFolderCheck
+                            objectName: "matchingFolderCheck"
+                            text: qsTr("Only in matching folder")
+                            checked: true
+                            enabled: detectNewCheck.checked && !customBaseCheck.checked
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Look for new files only in the folder the hash file is named after")
                         }
                         CheckBox {
                             id: flexibleWsCheck
@@ -367,7 +376,8 @@ Page {
                                     outputDirField.text,
                                     detectNewCheck.checked,
                                     flexibleWsCheck.checked,
-                                    binaryOnlyCheck.checked
+                                    binaryOnlyCheck.checked,
+                                    matchingFolderCheck.checked
                                 )
                             }
                         }

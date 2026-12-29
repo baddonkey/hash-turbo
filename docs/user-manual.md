@@ -150,7 +150,8 @@ A read-only monospace text area showing the content of the loaded hash file. For
 #### Parameters
 
 - **Output folder** — directory for verification report output (defaults to the hash file's parent)
-- **Detect new files** — scan the base directory for files not listed in the hash file (default: checked). If the hash file is named after the folder it describes (e.g. `photos.sha256` next to `photos/`), only that folder is scanned
+- **Detect new files** — scan the base directory for files not listed in the hash file (default: checked)
+- **Only in matching folder** — if the hash file is named after the folder it describes, look for new files only in that folder instead of the whole base directory (default: checked). The hash file name must start with the folder name followed by a dot, e.g. `photos.sha256` or `photos.sanitized.sha256` next to `photos/`, and all entries must be inside that folder. Not available with **Custom base dir** or when **Detect new files** is off
 - **Flexible whitespace** — accept tabs and multiple spaces in GNU format entries (default: checked)
 - **Binary mode only** — always hash in binary mode, ignoring the text/binary indicator (default: checked)
 
@@ -212,7 +213,7 @@ A read-only monospace text area showing the loaded hash file content. For large 
 
 ##### Output file
 
-- Auto-filled as `<stem>-sanitized.<ext>` when a file is loaded
+- Auto-filled as `<stem>.sanitized.<ext>` when a file is loaded
 - Click **…** to browse for a custom output path
 - Click the file icon to open the output file after transformation
 

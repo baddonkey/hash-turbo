@@ -268,8 +268,8 @@ class TestSanitizeLoadAndSave:
         self, sanitize_model: SanitizeViewModel,
     ) -> None:
         result = sanitize_model.defaultOutputPath("/data/checksums.sha256")
-        assert result.endswith("-sanitized.sha256")
-        assert "checksums-sanitized" in result
+        assert result.endswith(".sanitized.sha256")
+        assert "checksums.sanitized" in result
 
     def test_result_entries_populated_after_transform(
         self, sanitize_model: SanitizeViewModel,
