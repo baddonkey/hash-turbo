@@ -2,6 +2,7 @@
 <!--
   hash-turbo.wxs — WiX v4 installer source
   Build with: wix build installer\hash-turbo.wxs
+              -arch x64
               -d Version=<version>
               -d AppDir=<abs-path-to-dist\hash-turbo>
               -d IconFile=<abs-path-to-assets\icon.ico>

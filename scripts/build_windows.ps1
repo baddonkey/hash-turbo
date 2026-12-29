@@ -44,6 +44,7 @@ $IconFile  = (Resolve-Path "assets\icon.ico").Path
 $MsiOut   = "dist\hash-turbo-$VERSION-windows.msi"
 
 wix build installer\hash-turbo.wxs `
+    -arch x64 `
     -d Version=$VERSION `
     -d AppDir=$AppDir `
     -d IconFile=$IconFile `

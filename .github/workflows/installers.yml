@@ -1,0 +1,145 @@
+name: Installers
+
+# Builds and tests the MSI and the DMG. Does not publish anything: they are artifacts of the run.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/installers.yml
+      - src/hash_turbo/__init__.py
+      - hash-turbo.spec
+      - hash-turbo-macos.spec
+      - installer/**
+      - scripts/build_windows.ps1
+      - scripts/build_macos.sh
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: MSI (x64)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.7"
+          require-checksums: true
+          python-version: "3.13"
+      - name: Build
+        run: |
+          dotnet tool install --global wix --version 6.0.2
+          uv sync --locked --extra dev
+          uv run --no-sync pwsh -File scripts/build_windows.ps1
+      - name: Update the latest release to this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Install-Msi($file) {
+              $p = Start-Process msiexec -Wait -PassThru -ArgumentList '/i', "`"$file`"", '/qn', '/norestart', '/l*', "$env:RUNNER_TEMP\msi.log"
+              if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\msi.log" -Tail 60; throw "msiexec: $($p.ExitCode)" }
+          }
+          function Get-Installed {
+              Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* |
+                  Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -eq 'hash-turbo' }
+          }
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern '*-windows.msi' --dir old
+          Install-Msi (Get-Item old\*.msi).FullName
+          "Before: $((Get-Installed).DisplayVersion)"
+          $msi = Get-Item dist\*-windows.msi
+          Install-Msi $msi.FullName
+          $now = @(Get-Installed)
+          "After: $($now.DisplayVersion)"
+          if ($now.Count -ne 1) { throw "$($now.Count) versions are installed" }
+          if ($msi.Name -notlike "*-$($now[0].DisplayVersion)-*") { throw 'Not updated' }
+          $exe = "$env:ProgramFiles\hash-turbo\hash-turbo.exe"
+          & $exe --version
+          & $exe hash docs -r -o docs.sha256
+          & $exe verify docs.sha256
+          if ($LASTEXITCODE -ne 0) { throw 'verify failed' }
+          $gui = Start-Process $exe gui -PassThru
+          Start-Sleep 20
+          if ($gui.HasExited) { throw "The app stopped: $($gui.ExitCode)" }
+          Stop-Process $gui
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: dist/*-windows.msi
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  macos:
+    name: DMG (universal)
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      PYTHON_VERSION: "3.13.17"
+      PYTHON_SHA256: 3053592af66128269efab37fe7851a4894920b27c442aeec99ce4d34d17c07e3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.7"
+          require-checksums: true
+      - name: Install universal Python
+        run: |
+          curl -fsSL -o python.pkg "https://www.python.org/ftp/python/$PYTHON_VERSION/python-$PYTHON_VERSION-macos11.pkg"
+          echo "$PYTHON_SHA256  python.pkg" | shasum -a 256 -c
+          sudo installer -pkg python.pkg -target /
+          rm python.pkg
+      - name: Build
+        run: |
+          uv sync --locked --extra dev --python /Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13
+          uv run --no-sync bash scripts/build_macos.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos
+          path: dist/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  macos-test:
+    name: DMG on ${{ matrix.arch }}
+    needs: macos
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, os: macos-15 }
+          - { arch: x86_64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos
+      - name: Install and run
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/dmg" ./*.dmg
+          cp -R "$RUNNER_TEMP/dmg/hash-turbo.app" /Applications/
+          codesign --verify --deep /Applications/hash-turbo.app
+          exe=/Applications/hash-turbo.app/Contents/MacOS/hash-turbo
+          lipo "$exe" -verify_arch arm64 x86_64
+          "$exe" --version
+          mkdir sample
+          echo one > sample/one.txt
+          echo two > sample/two.txt
+          "$exe" hash sample -r -o sample.sha256
+          "$exe" verify sample.sha256
+          "$exe" gui &
+          sleep 25
+          kill -0 $!
+          kill $!
