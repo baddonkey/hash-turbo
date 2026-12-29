@@ -29,6 +29,13 @@ def sentences(text):
     return re.split(r"(?<=[.!?:])[ ]+", text)
 
 
+def phonemes(voice, text, lang):
+    """The sounds of a sentence. What SPOKEN has between slashes are sounds already."""
+    parts = [p.strip("/") if p.startswith("/") else voice.tokenizer.phonemize(p, lang) if p.strip() else ""
+             for p in re.split(r"(/[^/]+/)", text)]
+    return re.sub(r" +([.,:;!?])", r"\1", " ".join(p.strip() for p in parts if p.strip()))
+
+
 def speak_edge(text, name, kind):
     import io
 
@@ -45,7 +52,7 @@ def speak(voice, part, kind):
     if lang == "edge":
         a, rate = speak_edge(spoken(part), name, kind)
     else:
-        sounds = voice.tokenizer.phonemize(spoken(part), lang)
+        sounds = phonemes(voice, spoken(part), lang)
         if "(" in sounds:                   # a change of language, which would be read out
             sys.exit(f"Add to SPOKEN: {part} {sounds}")
         a, rate = voice.create(sounds, voice=name, speed=1.0 if kind == "reel" else .96, lang=lang, is_phonemes=True)

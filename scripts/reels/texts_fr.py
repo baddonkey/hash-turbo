@@ -12,7 +12,7 @@ TRAINING = {
     "hash6": "Maintenant, cliquez sur « Hash ». Le résultat montre une ligne par fichier : d'abord la somme de contrôle, puis le chemin.",
     "hash7": "Le fichier de hachage est déjà enregistré. Avec « Ouvrir », vous pouvez le consulter dans votre éditeur.",
     "ver1": "Plus tard, vous voulez savoir si tout est encore intact. Passez à « Vérifier », cliquez sur « Charger un fichier de hachage », et choisissez votre fichier.",
-    "ver2": "Son contenu apparaît à droite. hash-turbo cherche vos fichiers à côté du fichier de hachage. S'ils sont ailleurs, cochez « Rép. de base personnalisé », et choisissez le dossier.",
+    "ver2": "Son contenu apparaît à droite. hash-turbo remplit aussi le dossier de vos fichiers, sous « Rép. de base personnalisé ». S'ils sont maintenant ailleurs, choisissez plutôt ce dossier-là.",
     "ver3": "Maintenant, cliquez sur « Vérifier ». Chaque fichier est relu, et comparé à sa somme de contrôle. OK signifie que le fichier n'a pas changé.",
     "ver4": "Mais que se passe-t-il en cas de problème ? Modifions un fichier, supprimons-en un autre, et ajoutons-en un nouveau.",
     "ver5": "Cliquez à nouveau sur « Vérifier ». FAILED signifie que le contenu a changé. MISSING signifie que le fichier a disparu. Et NEW signifie qu'il n'y a pas encore de somme de contrôle pour ce fichier.",
@@ -53,7 +53,7 @@ CARDS = {
     "words": ("Rendez-vous à 8 h", "Rendez-vous à 9 h"),
 }
 SPOKEN = {
-    "hash-turbo": "hache turbo", "Hash": "hache", "hash": "hache", "sha256sum": "sha deux cinq six somme",
+    "hash-turbo": "/hˈæʃ tˈɜːbəʊ/", "Hash": "/hˈæʃ/", "hash": "/hˈæʃ/", "sha256sum": "sha deux cinq six somme",
     "SHA-256": "sha deux cent cinquante-six", "SHA-512": "sha cinq cent douze", "BLAKE2": "blèque deux", "MD5": "M D cinq",
     "GNU": "G N U", "BSD": "B S D", "macOS": "mac O S", "Windows": "ouindoze", "Thumbs.db": "tomz point D B",
     "Rép.": "répertoire", "FAILED": "feïld", "MISSING": "missine", "NEW": "niou", "verify": "vérifaille",

@@ -15,7 +15,7 @@ TRAINING = {
     "hash6": "Cliccai ussa sin «Hash». Il resultat mussa ina lingia per mintga datoteca: l'emprim la summa da controlla, e lura la senda.",
     "hash7": "La datoteca da hash è gia memorisada. Cun «Avrir» la pudais Vus guardar en Voss editur.",
     "ver1": "In pau pli tard vulais Vus savair, sche tut è anc intact. Midai a «Verifitgar», cliccai sin «Chargiar datoteca da hash», e tschernai Vossa datoteca.",
-    "ver2": "Il cuntegn cumpara a dretga. hash-turbo tschertga Vossas datotecas sper la datoteca da hash. Sch'ellas èn insanua auter, activai «Dir. da basa persunala», e tschernai l'ordinatur.",
+    "ver2": "Il cuntegn cumpara a dretga. hash-turbo emplenescha er l'ordinatur cun Vossas datotecas, sut «Dir. da basa persunala». Sch'ellas èn ussa insanua auter, tschernai empè quel ordinatur.",
     "ver3": "Cliccai ussa sin «Verifitgar». Mintga datoteca vegn legida danovamain, e cumparegliada cun sia summa da controlla. OK signifitga che la datoteca n'è betg midada.",
     "ver4": "Ma tge capita, sch'insatge va mal? Nus midain ina datoteca, stizzain in'autra, ed agiuntain ina nova.",
     "ver5": "Cliccai anc ina giada sin «Verifitgar». FAILED signifitga ch'il cuntegn ha midà. MISSING signifitga che la datoteca manca. E NEW signifitga ch'i na dat anc nagina summa da controlla per questa datoteca.",

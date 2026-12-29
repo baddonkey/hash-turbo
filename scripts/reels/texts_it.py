@@ -12,7 +12,7 @@ TRAINING = {
     "hash6": "Ora fai clic su «Hash». Il risultato mostra una riga per ogni file: prima il checksum, e poi il percorso.",
     "hash7": "Il file hash è già salvato. Con «Apri» puoi guardarlo nel tuo editor.",
     "ver1": "Qualche tempo dopo, vuoi sapere se è ancora tutto intatto. Passa a «Verifica», fai clic su «Carica file hash», e scegli il tuo file.",
-    "ver2": "Il contenuto appare a destra. hash-turbo cerca i tuoi file accanto al file hash. Se si trovano altrove, seleziona «Dir. base personalizzata», e scegli la cartella.",
+    "ver2": "Il contenuto appare a destra. hash-turbo compila anche la cartella dei tuoi file, alla voce «Dir. base personalizzata». Se ora si trovano altrove, scegli invece quella cartella.",
     "ver3": "Ora fai clic su «Verifica». Ogni file viene riletto, e confrontato con il suo checksum. OK significa che il file non è cambiato.",
     "ver4": "Ma cosa succede se qualcosa va storto? Modifichiamo un file, eliminiamone un altro, e aggiungiamone uno nuovo.",
     "ver5": "Fai di nuovo clic su «Verifica». FAILED significa che il contenuto è cambiato. MISSING significa che il file non c'è più. E NEW significa che per questo file non esiste ancora un checksum.",
@@ -53,7 +53,7 @@ CARDS = {
     "words": ("Ci vediamo alle 8", "Ci vediamo alle 9"),
 }
 SPOKEN = {
-    "hash-turbo": "ash turbo", "Hash": "ash", "hash": "ash", "sha256sum": "sha due cinque sei sam",
+    "hash-turbo": "/hˈæʃ tˈɜːbəʊ/", "Hash": "/hˈæʃ/", "hash": "/hˈæʃ/", "sha256sum": "sha due cinque sei sam",
     "SHA-256": "sha duecentocinquantasei", "SHA-512": "sha cinquecentododici", "BLAKE2": "bleic due", "MD5": "M D cinque",
     "GNU": "G N U", "BSD": "B S D", "macOS": "mec o esse", "Thumbs.db": "tambs punto D B", "Dir.": "directory",
     "FAILED": "feild", "MISSING": "missing", "NEW": "niu", "verify": "verifai", "open source": "open sors",
