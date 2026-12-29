@@ -36,6 +36,7 @@ jobs:
       - name: Build
         run: |
           dotnet tool install --global wix --version 6.0.2
+          wix extension add --global WixToolset.UI.wixext/6.0.2
           uv sync --locked --extra dev
           uv run --no-sync pwsh -File scripts/build_windows.ps1
       - name: Update the latest release to this version

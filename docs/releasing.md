@@ -37,7 +37,7 @@ Run from the root of the release checkout on the target OS. Stop if a build or s
 
 ### Windows
 
-Use PowerShell 7, the .NET SDK, and WiX Toolset v4 or later on `PATH` (`dotnet tool install --global wix --version 6.0.2` if needed).
+Use PowerShell 7, the .NET SDK, and WiX Toolset v4 or later on `PATH` and its UI extension (`dotnet tool install --global wix --version 6.0.2` and `wix extension add --global WixToolset.UI.wixext/6.0.2` if needed).
 
 ```powershell
 uv sync --locked --extra dev
