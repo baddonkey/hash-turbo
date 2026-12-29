@@ -29,3 +29,6 @@ Thumbs.db
 # PyInstaller
 # hash-turbo.spec is tracked — it's a build definition, not an artifact
 hash-turbo.log
+
+# Rendered videos (scripts/reels)
+video-out/

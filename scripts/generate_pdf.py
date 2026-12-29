@@ -48,6 +48,7 @@ th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; font-size:
 th { background: #009688; color: white; }
 tr:nth-child(even) { background: #f9f9f9; }
 img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; margin: 1em 0; }
+p[align="center"] img { border: none; margin: 0; }
 blockquote {
     border-left: 4px solid #009688; margin: 1em 0;
     padding: 0.5em 1em; background: #e0f2f1;
@@ -87,6 +88,14 @@ def _embed_images(text: str, base_dir: Path) -> str:
             return f"![{alt}](data:image/png;base64,{data})"
         return m.group(0)
 
+    def _tag_replacer(m: re.Match[str]) -> str:
+        img_path = base_dir / m.group(2)
+        if img_path.exists():
+            data = base64.b64encode(img_path.read_bytes()).decode()
+            return f"{m.group(1)}data:image/png;base64,{data}{m.group(3)}"
+        return m.group(0)
+
+    text = re.sub(r'(<img\b[^>]*?\bsrc=")([^"]+)(")', _tag_replacer, text)
     return re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", _replacer, text)
 
 
