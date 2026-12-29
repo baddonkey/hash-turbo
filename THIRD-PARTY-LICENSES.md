@@ -75,7 +75,7 @@ itself.
 
 | Package | Used for | License | URL |
 |---------|----------|---------|-----|
-| [edge-tts](https://pypi.org/project/edge-tts/) | `record_*.py` — generates neural TTS narration audio clips (MP3) that are mixed with the screen-capture video to produce the tutorial MP4s | MIT | https://github.com/rany2/edge-tts |
+| [edge-tts](https://pypi.org/project/edge-tts/) | `scripts/reels/speak.py` — generates the German voice of the product reel and the training video | MIT | https://github.com/rany2/edge-tts |
 | [Markdown](https://pypi.org/project/Markdown/) | `generate_pdf.py` — converts `docs/user-manual.md` to HTML as an intermediate step before headless-Chrome PDF rendering | BSD-3-Clause | https://python-markdown.github.io |
 | [websocket-client](https://pypi.org/project/websocket-client/) | `generate_pdf.py` — communicates with Chrome over the DevTools Protocol (CDP) to trigger PDF export | Apache-2.0 | https://github.com/websocket-client/websocket-client |
 
@@ -88,7 +88,6 @@ scripts. They are **not** Python packages.
 
 | Tool | Used for | License | URL |
 |------|----------|---------|-----|
-| [ffmpeg](https://ffmpeg.org) | `record_*.py` — encodes screen-capture frames and narration audio into the final MP4 tutorial videos | LGPL-2.1-or-later / GPL-2.0-or-later | https://ffmpeg.org |
 | `iconutil` *(macOS)* | `build_macos.sh` — converts the PNG icon assets into an `.icns` file embedded in the `.app` bundle | Proprietary (Xcode Command Line Tools) | https://developer.apple.com/xcode |
 | `hdiutil` *(macOS)* | `build_macos.sh` — packages the built `.app` bundle into a distributable `.dmg` disk image | Proprietary (macOS built-in) | https://developer.apple.com/macos |
 | [Google Chrome](https://www.google.com/chrome/) | `generate_pdf.py` — renders the HTML user manual to a PDF via the headless Chrome DevTools Protocol | Proprietary / Freeware | https://www.google.com/chrome |

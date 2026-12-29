@@ -8,6 +8,8 @@ Capture documentation screenshots of the hash-turbo GUI.
 
 ## Default Task
 
+**Never use or show local files.** Follow "Screenshots & Videos: No Local Files" in `.github/copilot-instructions.md`: invented sample files only, neutral demo paths only, and check the result before handing it over.
+
 Regenerate **all four views** (Hash, Verify, Sanitize, Settings) as PNG images in `docs/screenshots/`.
 AFter capturing, update `README.md` and `user-manual.md` screenshot references if any new files were added. Create out of the user-manuial.md a PDF.
 

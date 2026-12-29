@@ -17,7 +17,7 @@ The GUI is a PySide6 QML application:
 ## Existing Script
 
 The main capture script is `scripts/capture_screenshots.py`. It:
-- Creates sample files in a temp directory (alpha.txt, bravo.txt, charlie.txt, delta.bin, echo.log)
+- Creates invented photos in a neutral demo folder (`scripts/_demo_files.py`) and removes it afterwards
 - **Hash tab**: Adds the sample folder, runs `startHash()`, waits for completion, captures with results
 - **Verify tab**: Verifies the hash file with `verify()`, waits for completion, captures pass/fail results
 - **Sanitize tab**: Transforms GNU sample data to BSD format via `transform()`, captures output
@@ -42,7 +42,7 @@ hash_model.startHash("sha256", "gnu", True, True, str(sample_dir), output_file)
 ```python
 content = hash_file.read_text(encoding="utf-8")
 set_input_text(1, content)  # populate the Input TextArea (see below)
-verify_model.verify(content, str(hash_file), str(base_dir), False, str(output_dir), True, True, True)
+verify_model.verify(content, str(hash_file), str(base_dir), True, str(output_dir), True, True, True)
 ```
 
 **Sanitize tab** — call `sanitizeModel.transform(...)` (synchronous, no polling needed):
@@ -98,6 +98,7 @@ Screenshots are saved as lowercase kebab-case:
 
 ## Constraints
 
+- **Never use or show local files.** Follow "Screenshots & Videos: No Local Files" in `.github/copilot-instructions.md`: invented sample files only, neutral demo paths only, and check the result before handing it over.
 - DO NOT modify the production GUI code — screenshot scripts are standalone
 - DO NOT leave screenshot scripts in a broken state — always test that they run
 - DO NOT hardcode absolute paths — use `Path(__file__)` relative paths
