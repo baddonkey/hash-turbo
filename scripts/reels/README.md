@@ -1,13 +1,16 @@
 # Product reel and training video
 
-Scripts for the product reel (landscape and vertical) and the detailed training video, in English and in dark mode. They
+Scripts for the product reel (landscape and vertical) and the detailed training video, in dark mode. They
 record the real hash-turbo window with invented files. Your own settings and files are neither used nor shown: the
 recording stops if your user name, your home folder or the folder of the repository appears in a picture.
 
 The captions are part of the picture, at the very bottom. There are no subtitle files.
 
+Languages: English, French (`fr`), Italian (`it`) and Rumantsch (`rm`), with the app in the same language. Kokoro has no voice
+for Rumantsch, so those videos have captions and music only.
+
 Windows only, because of the fonts and `subst`: the invented files get a drive letter of their own while recording
-(`R:`, `S:` and `T:`, which must be free). Everything generated goes to `scripts/reels/build` and `video-out`, which are
+(`K:` to `P:` and `R:` to `W:`, which must be free). Everything generated goes to `scripts/reels/build` and `video-out`, which are
 not in Git.
 
 ## Setup
@@ -34,7 +37,17 @@ python scripts/reels/compose.py training video-out/hash-turbo-Training.mp4
 python scripts/reels/check.py video-out/hash-turbo-Reel.mp4 scripts/reels/build/check.png
 ```
 
-The three recordings can run at the same time, and so can the three `compose.py` (`WORKERS` limits their processes). The
+For another language, add it to the first three scripts, and to the name for `compose.py`:
+
+```shell
+python scripts/reels/speak.py fr
+python scripts/reels/reel.py fr
+python scripts/reels/training.py fr
+python scripts/reels/compose.py reel-fr video-out/hash-turbo-Reel.fr.mp4
+python scripts/reels/compose.py training-fr video-out/hash-turbo-Training.fr.mp4
+```
+
+All recordings can run at the same time, and so can all `compose.py` (`WORKERS` limits their processes). The
 clicks follow the voice: after changing `texts.py`, run everything again.
 
 For still pictures instead of a video, add step ids, or `all`:
@@ -42,7 +55,7 @@ For still pictures instead of a video, add step ids, or `all`:
 
 | File | Content |
 |---|---|
-| `texts.py` | everything that is said, and the captions |
+| `texts.py`, `texts_fr.py`, ... | everything that is said, the captions and the words on the cards |
 | `speak.py` | the voice |
 | `rig.py` | the window, the invented files and the recorder |
 | `reel.py`, `training.py` | what happens in each video |

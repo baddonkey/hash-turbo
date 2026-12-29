@@ -1,10 +1,11 @@
-"""What happens in the product reel: reel.py [tall]"""
+"""What happens in the product reel: reel.py [fr|it|rm] [tall]"""
 import sys
 
 import rig
+from rig import tr
 
 TALL = "tall" in sys.argv
-rig.start("reel-tall" if TALL else "reel", "S" if TALL else "R")
+rig.start("reel-tall" if TALL else "reel", "SNOP" if TALL else "RKLM")
 folder = rig.make_files()
 messy = rig.make_messy()
 ui = rig.Ui(*((920, 1062) if TALL else (1400, 925)))
@@ -15,7 +16,7 @@ hash_file = rig.DEMO / "Sample Archive.sha256"
 r.step("r_hook", card="hook")
 r.step("r_meet", card="meet")
 r.step("r_hash")
-r.click(ui.label("Add Folder"), real=False, after=0)
+r.click(ui.label(tr("Add Folder")), real=False, after=0)
 m["hashModel"].addFolder(ui.url(folder))
 r.run(.3)
 r.click(ui.obj("hashBtn"), after=0)
@@ -31,7 +32,7 @@ rig.damage(folder)
 r.step("r_verify")
 r.click(ui.obj("verifyBtn"), after=0)
 r.work()
-if "Passed: 5  Failed: 1  Missing: 1  New: 1" not in m["verifyModel"].logText:
+if tr("Done. Passed: {}  Failed: {}  Missing: {}  New: {}").format(5, 1, 1, 1) not in m["verifyModel"].logText:
     r.fail(m["verifyModel"].logText)
 r.finish()
 
@@ -49,13 +50,13 @@ m["sanitizeModel"].loadFile(ui.url(messy))
 ui.pause(700)
 for combo, i in zip(ui.kind("ComboBox"), (1, 1, 1, 1)):
     combo.setProperty("currentIndex", i)
-ui.label("Deduplicate").setProperty("checked", True)
+ui.label(tr("Deduplicate")).setProperty("checked", True)
 ui.pause(500)
 r.step("r_sanitize")
 r.cue(1)
 r.click(ui.obj("transformBtn"), after=0)
 r.work()
-if "6 entries" not in m["sanitizeModel"].logText:
+if tr("Done. {} entries.").format(6) not in m["sanitizeModel"].logText:
     r.fail(m["sanitizeModel"].logText)
 r.finish()
 

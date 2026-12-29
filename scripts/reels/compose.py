@@ -1,4 +1,4 @@
-"""Renders a recording with captions, voice and music: compose.py reel|reel-tall|training OUTPUT.mp4
+"""Renders a recording with captions, voice and music: compose.py reel|reel-tall|training[-fr|-it|-rm] OUTPUT.mp4
 With step ids, or all, after the output: still pictures instead of the video.
 
 The captions are part of the picture. There are no subtitle files and no subtitle tracks.
@@ -18,11 +18,15 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import music
+from texts import LANGS, load
 
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / "build"
 KIND = sys.argv[1] if len(sys.argv) > 1 else "reel"
-TALL, REEL = KIND.endswith("tall"), KIND.startswith("reel")
+TALL, REEL = "-tall" in KIND, KIND.startswith("reel")
+LANG = KIND.split("-")[-1] if KIND.split("-")[-1] in LANGS else "en"
+SUFFIX = "" if LANG == "en" else f"-{LANG}"
+WORDS = load(LANG).CARDS
 W, H = (1080, 1920) if TALL else (1920, 1080)
 FPS, RATE, FADE = 30, 48000, 8
 BG, TEAL, SOFT = (11, 13, 18), (100, 220, 205), (205, 210, 220)
@@ -30,7 +34,7 @@ OK, BAD, NEW, LOST = (110, 215, 140), (255, 120, 110), (120, 185, 255), (255, 19
 
 RECORDING = json.loads((BUILD / KIND / "timeline.json").read_text(encoding="utf-8"))
 WIN, STEPS = RECORDING["size"], RECORDING["steps"]
-SAY = json.loads((BUILD / f"{'reel' if REEL else 'training'}.json").read_text(encoding="utf-8"))
+SAY = json.loads((BUILD / f"{'reel' if REEL else 'training'}{SUFFIX}.json").read_text(encoding="utf-8"))
 LEAD = .12 if REEL else .05         # silence before the voice of a step
 
 at = 0
@@ -183,14 +187,14 @@ def card(step, t):
     kind = step["card"]
     cues = SAY[step["id"]]["cues"]
     if kind == "title":
-        poster(im, t, ("Create, verify and clean up checksums", .8),
-               (("Getting started", 1.6), (SYSTEMS, cues[2][0]), ("All files in this video are invented. Waiting times are shortened.", cues[2][0] + 1)))
+        poster(im, t, (WORDS["tagline"], .8),
+               ((WORDS["start"], 1.6), (SYSTEMS, cues[2][0]), (WORDS["invented"], cues[2][0] + 1)))
     elif kind == "meet":
-        poster(im, t, ("A fingerprint for every file", cues[1][0]))
+        poster(im, t, (WORDS["fingerprint"], cues[1][0]))
     elif kind == "outro":
-        poster(im, t, (SYSTEMS, cues[1][0]), (("Free and open source, MIT licence  ·  User manual: Help menu", cues[2][0]),), url=cues[1][0] + 1, pop=False)
+        poster(im, t, (SYSTEMS, cues[1][0]), ((f"{WORDS['free']}  ·  {WORDS['manual']}", cues[2][0]),), url=cues[1][0] + 1, pop=False)
     elif kind == "cta":
-        poster(im, t, (SYSTEMS, .4), (("Free and open source, MIT licence", 1.3), ("Demo with invented files, waiting times shortened", 1.6)), url=.9)
+        poster(im, t, (SYSTEMS, .4), ((WORDS["free"], 1.3), (WORDS["demo"], 1.6)), url=.9)
     elif kind == "platforms":
         names = ("Windows", "Linux", "macOS")
         for i, (name, start) in enumerate(zip(names, (.9, 1.6, 2.3))):
@@ -225,7 +229,7 @@ def card(step, t):
             im = Image.blend(im, layer, a)
     elif kind == "damage":
         start, end = cues[1][0], cues[1][1]
-        rows = [("photos / lake.jpg", "one bit changed", BAD), ("music / demo song.wav", "deleted", LOST), ("documents / todo.txt", "added", NEW)]
+        rows = zip(("photos / lake.jpg", "music / demo song.wav", "documents / todo.txt"), WORDS["damage"], (BAD, LOST, NEW))
         for i, (name, what, color) in enumerate(rows):
             a = ease((t - start - .4 - i * (end - start - .8) / 3) / .35)
             layer = im.copy()
@@ -324,9 +328,13 @@ def segment(n):
 
 def sound():
     n = int(TOTAL / FPS * RATE) + 1
+    if not (BUILD / f"wav{SUFFIX}/{STEPS[0]['id']}.wav").exists():       # no voice for this language, only music
+        x = music.make(n / RATE + .1, REEL)[:, :n]
+        x[:, -RATE:] *= np.linspace(1, 0, RATE)
+        return (x * .30).astype("float32")
     voice = np.zeros(n)
     for s in STEPS:
-        with wave.open(str(BUILD / f"wav/{s['id']}.wav")) as w:
+        with wave.open(str(BUILD / f"wav{SUFFIX}/{s['id']}.wav")) as w:
             x = np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32768
             rate = w.getframerate()
         x = x[:len(x) // 2 * 2]

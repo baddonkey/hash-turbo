@@ -15,16 +15,19 @@ import sys
 import time
 from pathlib import Path
 
+from texts import LANG, LANGS, SUFFIX
+
 REPO = Path(__file__).resolve().parents[2]
 BUILD = Path(__file__).resolve().parent / "build"
 FPS = 30
 _private = [str(Path.home()).lower(), Path.home().name.lower(), str(REPO).lower(), REPO.as_posix().lower()]
 
 
-def start(name, letter):
-    """Throwaway folders for this recording, shown as LETTER:/Demo"""
+def start(name, letters):
+    """Throwaway folders for this recording, shown as LETTER:/Demo. Each language has its own letter."""
+    letter = letters[LANGS.index(LANG)]
     global WORK, DEMO, PROFILE
-    WORK, DEMO = BUILD / f"work-{name}", Path(f"{letter}:/Demo")
+    WORK, DEMO = BUILD / f"work-{name}{SUFFIX}", Path(f"{letter}:/Demo")
     shutil.rmtree(WORK, ignore_errors=True)
     PROFILE = WORK / "profile"
     PROFILE.mkdir(parents=True)
@@ -74,6 +77,12 @@ def make_messy():
     return path
 
 
+def tr(text):
+    """The wording of the app in the language of the video"""
+    from hash_turbo.i18n import _
+    return _(text)
+
+
 def cli(*args):
     """What the real command prints, and its exit code"""
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
@@ -100,7 +109,7 @@ class Ui:
         from hash_turbo.infra.settings_store import SettingsStore
         assert PROFILE in SettingsStore().path.parents
         SettingsStore().set_value("theme", "dark")
-        SettingsStore().set_value("language", "en")
+        SettingsStore().set_value("language", LANG)
         from PySide6.QtGui import QFont
         from PySide6.QtWebEngineQuick import QtWebEngineQuick
         from PySide6.QtWidgets import QApplication
@@ -174,8 +183,8 @@ class Ui:
 
 class Rec:
     def __init__(self, ui, out, voice):
-        self.ui, self.out = ui, BUILD / out
-        self.say = json.loads((BUILD / f"{voice}.json").read_text(encoding="utf-8"))
+        self.ui, self.out = ui, BUILD / f"{out}{SUFFIX}"
+        self.say = json.loads((BUILD / f"{voice}{SUFFIX}.json").read_text(encoding="utf-8"))
         shutil.rmtree(self.out, ignore_errors=True)
         self.out.mkdir()
         self.steps, self.seen, self.pos = [], {}, (ui.size[0] * .55, ui.size[1] * .6)
