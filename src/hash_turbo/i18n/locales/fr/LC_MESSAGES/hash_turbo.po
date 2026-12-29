@@ -123,11 +123,6 @@ msgstr "Vérification… {} / {} fichiers"
 msgid "Verifying {} hash(es) against {}…"
 msgstr "Vérification de {} hash(es) par rapport à {}…"
 
-#: src/hash_turbo/gui/verify_view_model.py:351
-#, python-brace-format
-msgid "Hash file is named after folder \"{}\": new files outside it are ignored"
-msgstr "Le fichier de hachage porte le nom du dossier \"{}\" : les nouveaux fichiers en dehors sont ignorés"
-
 #: src/hash_turbo/gui/verify_view_model.py:389
 #, python-brace-format
 msgid "Cancelled. {} file(s) verified."
@@ -214,10 +209,6 @@ msgstr "Algorithme"
 #: QML
 msgid "Appearance"
 msgstr "Apparence"
-
-#: QML
-msgid "Applies only if the hash file is named after the folder, e.g. photos.sha256 for photos/"
-msgstr "S'applique uniquement si le fichier de hachage porte le nom du dossier, p. ex. photos.sha256 pour photos/"
 
 #: QML
 msgid "Auto-detected"
@@ -322,10 +313,6 @@ msgstr "Hash"
 #: QML
 msgid "Hash case:"
 msgstr "Casse du hash :"
-
-#: QML
-msgid "Ignore new files outside the folder"
-msgstr "Ignorer les nouveaux fichiers hors du dossier"
 
 #: QML
 msgid "Input"

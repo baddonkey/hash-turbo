@@ -414,7 +414,6 @@ class TestHashViewModelDefaultOutput:
         folder = tmp_path / "my.data"
         folder.mkdir()
 
-        assert hash_model.defaultBaseDir(str(folder)) == str(tmp_path)
         assert hash_model.defaultOutputPath(str(folder), "md5") == str(
             tmp_path / "my.data.md5"
         )
@@ -424,7 +423,6 @@ class TestHashViewModelDefaultOutput:
     ) -> None:
         monkeypatch.setattr("os.access", lambda *_args, **_kwargs: False)
 
-        assert hash_model.defaultBaseDir(str(tmp_path)) == str(tmp_path)
         assert hash_model.defaultOutputPath(str(tmp_path), "md5") == str(
             tmp_path / "checksums.md5"
         )
@@ -434,7 +432,7 @@ class TestHashViewModelDefaultOutput:
     ) -> None:
         root = tmp_path.anchor
 
-        assert hash_model.defaultBaseDir(root) == str(Path(root))
+        assert hash_model.defaultOutputPath(root, "md5") == str(Path(root) / "checksums.md5")
 
     def test_output_dialog_file_without_output_suggests_name_in_base_dir(
         self, hash_model: HashViewModel, tmp_path: Path,
@@ -458,14 +456,14 @@ class TestHashViewModelDefaultOutput:
         output = Path(hash_model.defaultOutputPath(str(folder), "sha256"))
         hash_model.addFolder(_folder_url(folder))
         hash_model.startHash(
-            "sha256", "gnu", True, True, hash_model.defaultBaseDir(str(folder)), str(output),
+            "sha256", "gnu", True, True, str(folder), str(output),
         )
         _wait_hash_done(qtbot, hash_model)
         assert [p.name for p in folder.iterdir()] == ["sub"]
         (folder / "new.txt").write_text("n", encoding="utf-8")
 
         verify_model.verify(
-            output.read_text(encoding="utf-8"), str(output), "", False, "", True, True, True,
+            output.read_text(encoding="utf-8"), str(output), str(folder), True, "", True, True, True,
         )
         qtbot.waitUntil(lambda: not verify_model.isVerifying, timeout=10_000)
 

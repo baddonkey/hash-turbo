@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Capture dark-mode documentation screenshots of all four GUI views.
 
-Populates each view with realistic sample data (files, hash results,
-verification output, sanitize transforms) before capturing.
+Populates each view with invented sample data (see ``_demo_files.py``)
+before capturing. Local files are never used or shown.
 
 Run from the project root with the venv activated:
     python scripts/capture_screenshots.py
@@ -11,7 +11,6 @@ Run from the project root with the venv activated:
 from __future__ import annotations
 
 import os
-import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -22,6 +21,7 @@ sys.path.insert(0, str(_project_root / "src"))
 
 os.environ["QT_QUICK_CONTROLS_STYLE"] = "Material"
 
+from _demo_files import demo_photos, gnu_hash_file_text
 from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
@@ -30,31 +30,7 @@ from PySide6.QtWebEngineQuick import QtWebEngineQuick
 
 SCREENSHOT_DIR = _project_root / "docs" / "screenshots"
 
-# The GUI shows full paths, so the sample data must not live in a folder that
-# contains the user name (as the temp and home folders do).
-DEMO_DIR = Path("C:/Demo") if sys.platform == "win32" else Path("/tmp/demo")
-
 VIEW_NAMES = ["hash-view", "verify-view", "sanitize-view", "settings-view"]
-
-# -- Sample data -----------------------------------------------------------
-
-SAMPLE_FILES = {
-    "alpha.txt": "alpha content",
-    "bravo.txt": "bravo content",
-    "charlie.txt": "charlie content",
-    "delta.bin": "delta binary payload",
-    "echo.log": "echo log output data",
-}
-
-GNU_SAMPLE = (
-    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *empty.txt\n"
-    "a1b2c3d4e5f678901234567890abcdef1234567890abcdef1234567890abcdef *README.md\n"
-    "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08 *src/main.py\n"
-    "d7a8fbb307d7809469ca9abcb0082e4f8d5651e46d3cdb762d02d0bf37c9e592 *docs/SPEC.md\n"
-    "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8 *tests/test_app.py\n"
-    "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824 *src/utils.py\n"
-    "b133a0c0e9bee3be20163d2ad31d6248db292aa6dcb1ee087a2aa50e0fc75ae2 *config.yaml\n"
-)
 
 
 def use_default_settings() -> None:
@@ -68,29 +44,13 @@ def use_default_settings() -> None:
     SettingsStore._default_path = classmethod(lambda _cls: path)  # type: ignore[method-assign,assignment]
 
 
-def _create_sample_dir(base: Path) -> Path:
-    """Create a directory with sample files for hashing and verification."""
-    for name, content in SAMPLE_FILES.items():
-        (base / name).write_text(content, encoding="utf-8")
-    return base
-
-
 def main() -> None:
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
-
-    # Fails if the folder exists, so that nobody's files are removed below.
-    tmp_dir = DEMO_DIR
-    tmp_dir.mkdir()
-    sample_dir = tmp_dir / "project-files"
-    sample_dir.mkdir(parents=True, exist_ok=True)
-    _create_sample_dir(sample_dir)
-    try:
-        _run_gui(tmp_dir, sample_dir)
-    finally:
-        shutil.rmtree(tmp_dir, ignore_errors=True)
+    with demo_photos() as sample_dir:
+        _run_gui(sample_dir)
 
 
-def _run_gui(tmp_dir: Path, sample_dir: Path) -> None:
+def _run_gui(sample_dir: Path) -> None:
     QtWebEngineQuick.initialize()  # must be called before QGuiApplication
     app = QGuiApplication(sys.argv)
     app.setApplicationName("hash-turbo")
@@ -143,12 +103,12 @@ def _run_gui(tmp_dir: Path, sample_dir: Path) -> None:
     root_window.setProperty("width", 1240)
     root_window.setProperty("height", 900)
     # Same defaults the Hash view fills in: the hash file sits next to the folder.
-    base_dir = hash_model.defaultBaseDir(str(sample_dir))
+    base_dir = str(sample_dir)
     hash_file = Path(hash_model.defaultOutputPath(str(sample_dir), "sha256"))
 
     # Write a GNU hash file for the sanitize tab to load
-    sanitize_input_file = tmp_dir / "gnu-checksums.sha256"
-    sanitize_input_file.write_text(GNU_SAMPLE, encoding="utf-8")
+    sanitize_input_file = sample_dir.parent / "gnu-checksums.sha256"
+    sanitize_input_file.write_text(gnu_hash_file_text(), encoding="utf-8")
 
     def switch_tab(index: int) -> None:
         header = root_window.property("header")
@@ -235,7 +195,7 @@ def _run_gui(tmp_dir: Path, sample_dir: Path) -> None:
     def step_1_verify_run() -> None:
         content = hash_file.read_text(encoding="utf-8")
         verify_model.verify(
-            content, str(hash_file), "", False,
+            content, str(hash_file), base_dir, True,
             "", True, True, True,
         )
         QTimer.singleShot(100, step_1_verify_wait)
@@ -270,7 +230,7 @@ def _run_gui(tmp_dir: Path, sample_dir: Path) -> None:
 
     def step_2_sanitize_run() -> None:
         sanitize_model.transform(
-            GNU_SAMPLE, "bsd", "posix", "",
+            gnu_hash_file_text(), "bsd", "posix", "",
             "lower", "path", False, True, "lf",
         )
         QTimer.singleShot(100, step_2_sanitize_wait)

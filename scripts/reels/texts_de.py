@@ -12,12 +12,12 @@ TRAINING = {
     "hash6": "Klicken Sie nun auf «Hash». Das Ergebnis zeigt eine Zeile pro Datei: zuerst die Prüfsumme, und dann den Pfad.",
     "hash7": "Die Hash-Datei ist bereits gespeichert. Mit «Öffnen» können Sie sie in Ihrem Editor ansehen.",
     "ver1": "Einige Zeit später möchten Sie wissen, ob noch alles intakt ist. Wechseln Sie zu «Verifizieren», klicken Sie auf «Hash-Datei laden», und wählen Sie Ihre Hash-Datei.",
-    "ver2": "Ihr Inhalt erscheint rechts. hash-turbo sucht Ihre Dateien neben der Hash-Datei. Wenn sie woanders sind, aktivieren Sie «Eigenes Basisverz.», und wählen Sie den Ordner.",
+    "ver2": "Ihr Inhalt erscheint rechts. hash-turbo trägt unter «Eigenes Basisverz.» auch gleich den Ordner mit Ihren Dateien ein. Wenn sie jetzt woanders sind, wählen Sie stattdessen jenen Ordner.",
     "ver3": "Klicken Sie nun auf «Verifizieren». Jede Datei wird erneut gelesen, und mit ihrer Prüfsumme verglichen. OK bedeutet, dass die Datei unverändert ist.",
     "ver4": "Aber was, wenn etwas schiefgeht? Wir ändern eine Datei, löschen eine andere, und fügen eine neue hinzu.",
     "ver5": "Klicken Sie nochmals auf «Verifizieren». FAILED bedeutet, dass sich der Inhalt geändert hat. MISSING bedeutet, dass die Datei fehlt. Und NEW bedeutet, dass es für diese Datei noch keine Prüfsumme gibt.",
     "ver6": "Jede Überprüfung schreibt auch einen Bericht. Klicken Sie auf «Bericht öffnen», um ihn zu lesen, oder bewahren Sie ihn für Ihre Unterlagen auf.",
-    "ver7": "Neue Dateien werden nur gemeldet, wenn «Neue Dateien erkennen» aktiviert ist. Neue Dateien ausserhalb des Ordners werden ignoriert, wenn die Hash-Datei nach ihm benannt ist. Deaktivieren Sie «Neue Dateien ausserhalb des Ordners ignorieren», um auch diese zu sehen. Normalerweise können Sie diese Optionen so lassen, wie sie sind.",
+    "ver7": "Neue Dateien werden nur gemeldet, wenn «Neue Dateien erkennen» aktiviert ist. Normalerweise können Sie diese Optionen so lassen, wie sie sind.",
     "san1": "Hash-Dateien aus anderen Werkzeugen sind manchmal etwas unordentlich. Dafür gibt es «Bereinigen». Laden Sie die Datei, genau wie vorhin.",
     "san2": "Diese hier enthält lange Windows-Pfade, Prüfsummen in Grossbuchstaben, und eine doppelte Zeile.",
     "san3": "Wählen Sie das Ausgabeformat, den Pfadtrenner, und die Schreibweise der Prüfsummen. Sie können die Zeilen auch nach Pfad sortieren.",
@@ -53,7 +53,7 @@ CARDS = {
     "words": ("Treffen um 8 Uhr", "Treffen um 9 Uhr"),
 }
 SPOKEN = {
-    "hash-turbo": "Häsch Turbo", "Hash": "Häsch", "hash": "Häsch", "Hash-Datei": "Häsch-Datei", "Hash-Dateien": "Häsch-Dateien",
+    "hash-turbo": "Häsch Törbo", "Hash": "Häsch", "hash": "Häsch", "Hash-Datei": "Häsch-Datei", "Hash-Dateien": "Häsch-Dateien",
     "sha256sum": "Scha zwei fünf sechs sam", "SHA-256": "Scha zwei fünf sechs", "SHA-512": "Scha fünf zwölf",
     "BLAKE2": "Bläik zwei", "MD5": "M D fünf", "GNU": "G N U", "BSD": "B S D", "macOS": "Mac O S", "Thumbs.db": "Thumbs Punkt D B",
     "Basisverz.": "Basisverzeichnis", "FAILED": "Failed", "MISSING": "Missing", "NEW": "New", "OK": "Okay",

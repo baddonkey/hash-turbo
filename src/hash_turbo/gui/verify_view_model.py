@@ -21,6 +21,7 @@ from hash_turbo.gui.verify_report import format_verify_report
 from hash_turbo.gui.verify_worker import VerifyWorker
 from hash_turbo.i18n import _
 from hash_turbo.infra.atomic_write import atomic_write_text
+from hash_turbo.infra.entry_path import resolve_entry_path
 
 
 @dataclass(frozen=True)
@@ -35,7 +36,6 @@ class VerifyOptions:
     detect_new: bool
     flexible_ws: bool
     binary_only: bool
-    ignore_outside_folder: bool = True
 
 
 class VerifyViewModel(ViewModelBase):
@@ -52,11 +52,14 @@ class VerifyViewModel(ViewModelBase):
     is_verifying_changed = Signal()
     can_open_report_changed = Signal()
     is_loading_changed = Signal()
-    fileLoaded = Signal(str, str)  # preview, local_path
+    fileLoaded = Signal(str, str, str)  # preview, local_path, suggested base dir
     entry_count_changed = Signal()
 
     # Maximum lines shown in the QML TextArea preview.
     _PREVIEW_LINES = 200
+
+    # Entries looked up on disk to suggest a base directory.
+    _BASE_DIR_SAMPLE = 50
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -80,7 +83,6 @@ class VerifyViewModel(ViewModelBase):
         self._failed = 0
         self._missing = 0
         self._last_new_files: list[str] = []
-        self._scan_limit_note = ""
         self._report_path: Path | None = None
         self._output_dir: str = ""
         self._worker: VerifyWorker | None = None
@@ -181,7 +183,7 @@ class VerifyViewModel(ViewModelBase):
 
     @Slot(str, result=str)
     def loadFile(self, url: str) -> str:  # noqa: N802
-        """Load a file asynchronously; emits fileLoaded(content, path) when done.
+        """Load a file asynchronously; emits fileLoaded(preview, path, base_dir) when done.
 
         Returns an empty string immediately — callers should connect to
         ``fileLoaded`` to receive the content once I/O finishes.
@@ -219,11 +221,49 @@ class VerifyViewModel(ViewModelBase):
                 preview = "\n".join(lines[: self._PREVIEW_LINES])
             else:
                 preview = content
-            self.fileLoaded.emit(preview, local_path)
+            base_dir = self._suggest_base_dir(Path(local_path), lines)
+            self.fileLoaded.emit(preview, local_path, str(base_dir))
 
         Thread(target=_read, daemon=True).start()
 
-    @Slot(str, str, str, bool, str, bool, bool, bool, bool)
+    @classmethod
+    def _suggest_base_dir(cls, hash_file: Path, lines: list[str]) -> Path:
+        """Return the base directory to preset for *hash_file*.
+
+        The Hash view stores the hashes of ``photos/`` in ``photos.<algo>``
+        next to that folder, with paths relative to the folder.  Hash files
+        whose entries are found relative to their own directory instead
+        (``photos/a.jpg``) keep that directory.  Further name parts are
+        allowed (``photos.sanitized.sha256``), and so are folders that
+        contain dots (``v1.0/``).
+
+        This is only a suggestion for the UI: verification uses the base
+        directory it is given.
+        """
+        parent = hash_file.parent
+        parts = hash_file.name.split(".")
+        names = (".".join(parts[:n]) for n in range(len(parts) - 1, 0, -1))
+        folder = next((parent / n for n in names if n and (parent / n).is_dir()), None)
+        if folder is None:
+            return parent
+        sample = [line for line in lines if line.strip()][: cls._BASE_DIR_SAMPLE]
+        try:
+            entries = HashFileParser.parse("\n".join(sample), flexible_whitespace=True)
+        except ValueError:
+            return parent
+
+        def _hits(base: Path) -> int:
+            count = 0
+            for entry in entries:
+                try:
+                    count += resolve_entry_path(base, entry.path).is_file()
+                except OSError:
+                    continue
+            return count
+
+        return folder if _hits(folder) >= _hits(parent) else parent
+
+    @Slot(str, str, str, bool, str, bool, bool, bool)
     def verify(  # noqa: N802
         self,
         content: str,
@@ -234,7 +274,6 @@ class VerifyViewModel(ViewModelBase):
         detect_new: bool,
         flexible_ws: bool,
         binary_only: bool,
-        ignore_outside_folder: bool = True,
     ) -> None:
         """Parse entries and start background verification."""
         effective_content = self._loaded_content if self._loaded_content is not None else content
@@ -248,36 +287,8 @@ class VerifyViewModel(ViewModelBase):
             detect_new=detect_new,
             flexible_ws=flexible_ws,
             binary_only=binary_only,
-            ignore_outside_folder=ignore_outside_folder,
         )
         self._start_verify(opts)
-
-    @staticmethod
-    def _folder_described_by(hash_file: Path, entries: list[HashEntry]) -> str | None:
-        """Return the sibling folder that *hash_file* describes, if any.
-
-        The Hash view stores the hashes of ``photos/`` in ``photos.<algo>``
-        next to that folder.  For such a file, unrelated siblings of the
-        folder must not be reported as new files.
-
-        Everything after the folder name and a dot is ignored, so
-        ``photos.sanitized.sha256`` matches as well.  Comparing against the
-        folder name keeps folders that contain dots (``v1.0/``) working.
-        """
-        tops: set[str] = set()
-        for entry in entries:
-            top, sep, _rest = entry.path.replace("\\", "/").removeprefix("./").partition("/")
-            if not sep:
-                return None
-            tops.add(top)
-        if len(tops) != 1:
-            return None
-        folder = tops.pop()
-        if folder in ("", ".."):
-            return None
-        if not hash_file.name.casefold().startswith(f"{folder}.".casefold()):
-            return None
-        return folder
 
     def _start_verify(self, opts: VerifyOptions) -> None:
         """Internal implementation that accepts a bundled options object."""
@@ -337,21 +348,6 @@ class VerifyViewModel(ViewModelBase):
         patterns = SettingsModel.load_exclude_patterns()
         exclude_filter = ExcludeFilter(patterns) if patterns else None
 
-        new_files_subdir: str | None = None
-        if (
-            opts.ignore_outside_folder
-            and opts.hash_file_path
-            and not (opts.custom_base and opts.base_dir)
-        ):
-            new_files_subdir = self._folder_described_by(Path(opts.hash_file_path), entries)
-
-        self._scan_limit_note = ""
-        if opts.detect_new and new_files_subdir:
-            self._scan_limit_note = _(
-                "Hash file is named after folder \"{}\": new files outside it are ignored"
-            ).format(new_files_subdir)
-            self._append_log(self._scan_limit_note)
-
         exclude_paths: list[Path] = []
         if opts.hash_file_path:
             hp = Path(opts.hash_file_path)
@@ -368,7 +364,6 @@ class VerifyViewModel(ViewModelBase):
             binary_only=opts.binary_only,
             exclude_filter=exclude_filter,
             exclude_paths=exclude_paths or None,
-            new_files_subdir=new_files_subdir,
         )
         self._worker.work_finished.connect(self._on_finished)
         self._worker.work_error.connect(self._on_error)
@@ -620,7 +615,6 @@ class VerifyViewModel(ViewModelBase):
             missing=missing,
             new_files=new_files,
             scan_errors=scan_errors,
-            scan_limit_note=self._scan_limit_note,
             translate=_,
         )
         try:

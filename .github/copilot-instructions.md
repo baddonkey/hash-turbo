@@ -63,6 +63,15 @@ pytest --tb=short   # Shorter tracebacks
 - **Never upload, publish, or push release assets autonomously.** Building the MSI/DMG is fine when asked, but uploading to GitHub releases or any remote requires explicit user instruction.
 - After a build completes, stop and let the user decide what to do with the artifact.
 
+## Screenshots & Videos: No Local Files
+
+**Never use or show local files from the machine that makes the recording.** This applies to screenshots, videos and the PDF manual.
+
+- Do not create videos for `docs/`. The videos are the product reel and the training video, see `scripts/reels/README.md`.
+- Use only invented sample files that the script creates itself. Never use the user's files, and never this repository's own files or copies of them.
+- No path from the machine may be visible: no home folder, user name, repository path or system temp path (`/var/folders/…`, `C:\Users\…`). Show a neutral demo path instead.
+- Look at every screenshot, and at frames from every video, before handing it over. If a local path is visible, do not use it.
+
 ## Terminal Discipline
 
 - **One terminal per task.** Open a single terminal and reuse it for all sequential steps via `send_to_terminal`. Never open a new terminal when an existing one can be reused.
@@ -76,7 +85,6 @@ pytest --tb=short   # Shorter tracebacks
 | [senior-python-engineer](.github/agents/senior-python-engineer.md) | Default coding agent — senior IC style, opinionated on design, testing, and Python standards |
 | [code-reviewer](.github/agents/code-reviewer.agent.md) | Read-only code review — SOLID, tests, types, coupling |
 | [screenshot-docs](.github/agents/screenshot-docs.agent.md) | Writes and runs PySide6 scripts to capture GUI screenshots to `docs/screenshots/` |
-| [video-tutorial](.github/agents/video-tutorial.agent.md) | Re-records per-language demo MP4s (hash-verify, sanitize, settings) with synced narration |
 
 ## Customizations
 
@@ -84,7 +92,6 @@ pytest --tb=short   # Shorter tracebacks
 |------|------|---------|
 | Prompt | `/scaffold-module` | Generate a new module + test file following project conventions |
 | Prompt | `/update-docs-images` | Regenerate GUI documentation screenshots via `@screenshot-docs` |
-| Prompt | `/regenerate-demo-videos` | Re-record all 15 per-language tutorial MP4s via `@video-tutorial` |
 | Instruction | `testing-conventions` | Auto-applied to `tests/**` — naming, AAA structure, fixture patterns |
 | Instruction | `docs-screenshots` | Auto-applied to `docs/**` — reminds to update screenshots when documenting GUI |
 | Hook | `pre-commit-check` | Runs mypy --strict + pytest after tool use on staged `.py` files |

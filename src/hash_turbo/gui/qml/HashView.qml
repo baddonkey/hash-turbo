@@ -20,7 +20,7 @@ Page {
 
     // Preselect folder and file name, so the user only has to pick a location.
     function openOutputDialog() {
-        var file = hashModel.outputDialogFile(outputField.text, baseDirField.text, algoCombo.currentText)
+        var file = hashModel.outputDialogFile(outputField.text || root.autoOutput, baseDirField.text, algoCombo.currentText)
         outputDialog.currentFolder = hashModel.parentFolder(file)
         outputDialog.selectedFile = file
         outputDialog.open()
@@ -59,7 +59,7 @@ Page {
         target: hashModel
         function onFolderSelected(path) {
             if (!baseDirField.text || baseDirField.text === root.autoBaseDir) {
-                root.autoBaseDir = hashModel.defaultBaseDir(path)
+                root.autoBaseDir = path
                 baseDirField.text = root.autoBaseDir
             }
             if (!outputField.text || outputField.text === root.autoOutput) {
@@ -477,6 +477,8 @@ Page {
                             hashModel.clear()
                             baseDirField.text = ""
                             outputField.text = ""
+                            root.autoBaseDir = ""
+                            root.autoOutput = ""
                         }
                     }
                 }

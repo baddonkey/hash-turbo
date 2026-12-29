@@ -110,7 +110,7 @@ def main() -> None:
 
     html_doc = (
         "<!DOCTYPE html>\n"
-        '<html><head><meta charset="utf-8">\n'
+        '<html><head><meta charset="utf-8"><title>hash-turbo User Manual</title>\n'
         f"<style>{CSS}</style>\n"
         f"</head><body>{html_body}</body></html>"
     )

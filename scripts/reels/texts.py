@@ -23,12 +23,12 @@ TRAINING = {
     "hash6": "Now, click Hash. The result shows one line for each file: first the checksum, and then the path.",
     "hash7": "The checksum file is already saved. With Open, you can look at it in your editor.",
     "ver1": "Some time later, you'd like to know if everything is still intact. Switch to Verify, click Load Hash File, and choose your checksum file.",
-    "ver2": "Its content appears on the right. hash-turbo looks for your files next to the checksum file. If they are somewhere else, tick Custom base dir, and choose the folder.",
+    "ver2": "Its content appears on the right. hash-turbo also fills in the folder with your files, under Custom base dir. If they are somewhere else now, choose that folder instead.",
     "ver3": "Now, click Verify. Every file is read again, and compared with its checksum. OK means that the file is unchanged.",
     "ver4": "But what if something goes wrong? Let's change one file, delete another, and add a new one.",
     "ver5": "Click Verify again. Failed means that the content has changed. Missing means that the file is gone. And New means that there is no checksum for this file yet.",
     "ver6": "Every check also writes a report. Click Open Report to read it, or keep it for your records.",
-    "ver7": "New files are only listed while Detect new files is ticked. New files outside the folder are ignored if the checksum file is named after it. Untick Ignore new files outside the folder to see those, too. You can usually leave these options as they are.",
+    "ver7": "New files are only listed while Detect new files is ticked. You can usually leave these options as they are.",
     "san1": "Checksum files from other tools are sometimes a bit messy. That's what Sanitize is for. Load the file, just like before.",
     "san2": "This one has long Windows paths, checksums in capital letters, and a duplicate line.",
     "san3": "Choose the output format, the path separator, and how the checksums are written. You can also sort the lines by path.",
@@ -63,7 +63,7 @@ CARDS = {
     "damage": ("one bit changed", "deleted", "added"),
     "words": ("Meet you at 8", "Meet you at 9"),
 }
-SPOKEN = {  # the captions keep the spelling on the left
+SPOKEN = {  # the captions keep the spelling on the left. /.../: English sounds, for the voices of Kokoro only
     "hash-turbo": "hash turbo", "sha256sum": "shah two five six sum", "SHA-256": "shah two fifty six",
     "SHA-512": "shah five twelve", "BLAKE2": "blake two", "MD5": "M D five", "GNU": "G N U", "BSD": "B S D",
     "macOS": "mac O S", "Thumbs.db": "thumbs dot D B", "base dir": "base dur",

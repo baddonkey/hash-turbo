@@ -17,7 +17,6 @@ def format_verify_report(
     missing: int,
     new_files: Sequence[str],
     scan_errors: Sequence[str] = (),
-    scan_limit_note: str = "",
     translate: Callable[[str], str],
 ) -> str:
     """Return the localized report without reading the clock or touching disk."""
@@ -30,10 +29,8 @@ def format_verify_report(
         _("Total: {}  Passed: {}  Failed: {}  Missing: {}  New: {}").format(
             total, passed, failed, missing, len(new_files),
         ),
+        "",
     ]
-    if scan_limit_note:
-        lines.append(scan_limit_note)
-    lines.append("")
 
     for result in results:
         if result.status is VerifyStatus.OK:
