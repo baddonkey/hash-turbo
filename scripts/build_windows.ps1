@@ -7,7 +7,8 @@
 #
 # Requirements:
 #   pip install pyinstaller
-#   dotnet tool install --global wix          (WiX Toolset v4)
+#   dotnet tool install --global wix          (WiX Toolset v4 or later)
+#   wix extension add --global WixToolset.UI.wixext/<version of wix>
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -41,9 +42,13 @@ Write-Host "  PyInstaller build complete."
 # ── Build MSI with WiX ────────────────────────────────────────────────────────
 $AppDir   = (Resolve-Path "dist\hash-turbo").Path
 $IconFile  = (Resolve-Path "assets\icon.ico").Path
+$InstallerDir = (Resolve-Path "installer").Path
 $MsiOut   = "dist\hash-turbo-$VERSION-windows.msi"
 
 wix build installer\hash-turbo.wxs `
+    -arch x64 `
+    -ext WixToolset.UI.wixext `
+    -d InstallerDir=$InstallerDir `
     -d Version=$VERSION `
     -d AppDir=$AppDir `
     -d IconFile=$IconFile `

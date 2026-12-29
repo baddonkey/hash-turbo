@@ -2,12 +2,15 @@
 <!--
   hash-turbo.wxs — WiX v4 installer source
   Build with: wix build installer\hash-turbo.wxs
+              -arch x64 -ext WixToolset.UI.wixext
+              -d InstallerDir=<abs-path-to-installer>
               -d Version=<version>
               -d AppDir=<abs-path-to-dist\hash-turbo>
               -d IconFile=<abs-path-to-assets\icon.ico>
               -out dist\hash-turbo-<version>-windows.msi
 -->
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package
     Name="hash-turbo"
     Manufacturer="hash-turbo"
@@ -24,6 +27,12 @@
     <!-- App icon shown in Add/Remove Programs -->
     <Icon Id="HashTurboIcon" SourceFile="$(var.IconFile)" />
     <Property Id="ARPPRODUCTICON" Value="HashTurboIcon" />
+
+    <!-- Pages: licence and Install, progress, result. Silent installs (/qn) show none. -->
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.InstallerDir)\license.rtf" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.InstallerDir)\dialog.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.InstallerDir)\banner.bmp" />
 
     <!-- Installation directory: %ProgramFiles%\hash-turbo\ -->
     <StandardDirectory Id="ProgramFiles64Folder">

@@ -1,6 +1,6 @@
 # Releasing hash-turbo
 
-Use the same version and Git tag for Windows, macOS, and Linux. Windows ships an MSI, macOS ships a DMG, and Linux installs from the tagged source archive. The GitHub Actions workflow runs tests; it does not build or publish releases.
+Use the same version and Git tag for Windows, macOS, and Linux. Windows ships an MSI, macOS ships a DMG, and Linux installs from the tagged source archive. The GitHub Actions workflows run the tests and build the installers; they do not publish releases.
 
 ## 1. Prepare the version
 
@@ -24,18 +24,27 @@ Run the Windows build below once to regenerate [`version_info.py`](../version_in
 
 ## 2. Build and smoke-test each platform
 
+The [Installers workflow](../.github/workflows/installers.yml) builds the MSI and the universal DMG. It updates the latest release with the MSI on Windows, and starts the app from the DMG on Apple Silicon and Intel. Run it for the merged release commit, and download both files:
+
+```bash
+gh workflow run installers.yml --ref main
+gh run download <run-id> --dir dist
+```
+
+Still install both by hand before publishing. To build locally instead, follow the steps below.
+
 Run from the root of the release checkout on the target OS. Stop if a build or smoke test fails.
 
 ### Windows
 
-Use PowerShell 7, the .NET SDK, and WiX Toolset v4 on `PATH` (`dotnet tool install --global wix --version '4.*'` if needed).
+Use PowerShell 7, the .NET SDK, and WiX Toolset v4 or later on `PATH` and its UI extension (`dotnet tool install --global wix --version 6.0.2` and `wix extension add --global WixToolset.UI.wixext/6.0.2` if needed).
 
 ```powershell
 uv sync --locked --extra dev
 uv run --no-sync pwsh -File .\scripts\build_windows.ps1
 ```
 
-Install `dist\hash-turbo-<version>-windows.msi`, then check `hash-turbo --version` in a new terminal and open the GUI.
+The MSI is 64-bit (x64). Install `dist\hash-turbo-<version>-windows.msi`, then check `hash-turbo --version` in a new terminal and open the GUI.
 
 ### macOS
 
