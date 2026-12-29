@@ -15,7 +15,7 @@ BUILD = Path(__file__).resolve().parent / "build"
 MODEL = Path(os.environ.get("KOKORO_DIR", BUILD / "kokoro"))
 GAP = .28
 VOICES = {"en": ("bf_lily", "en-gb"), "fr": ("ff_siwis", "fr-fr"), "it": ("if_sara", "it"),
-          "de": ("de-DE-KatjaNeural", "edge")}
+          "de": ("de-AT-IngridNeural", "edge")}
 
 
 def spoken(text):
