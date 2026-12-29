@@ -76,6 +76,8 @@ itself.
 | Package | Used for | License | URL |
 |---------|----------|---------|-----|
 | [edge-tts](https://pypi.org/project/edge-tts/) | `scripts/reels/speak.py` — generates the German voice of the product reel and the training video | MIT | https://github.com/rany2/edge-tts |
+| [kokoro-onnx](https://pypi.org/project/kokoro-onnx/) | `scripts/reels/speak.py` — generates the English, French and Italian voices of the product reel and the training video | MIT | https://github.com/thewh1teagle/kokoro-onnx |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (model and voices) | `scripts/reels/speak.py` — the speech model that kokoro-onnx runs, downloaded separately | Apache-2.0 | https://huggingface.co/hexgrad/Kokoro-82M |
 | [Markdown](https://pypi.org/project/Markdown/) | `generate_pdf.py` — converts `docs/user-manual.md` to HTML as an intermediate step before headless-Chrome PDF rendering | BSD-3-Clause | https://python-markdown.github.io |
 | [websocket-client](https://pypi.org/project/websocket-client/) | `generate_pdf.py` — communicates with Chrome over the DevTools Protocol (CDP) to trigger PDF export | Apache-2.0 | https://github.com/websocket-client/websocket-client |
 
