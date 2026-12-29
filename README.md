@@ -1,6 +1,8 @@
+<p align="center"><img src="assets/logo.png" width="25%" alt="hash-turbo logo: a donkey with a hash-sign monocle"></p>
+
 # hash-turbo
 
-Generate and verify file checksums, or clean up existing checksum manifests. Use the desktop app for drag and drop or the CLI for scripts.
+Generate and verify file checksums, or clean up existing checksum manifests. Use the desktop app for drag and drop or the CLI for scripts. Runs on Windows, Linux, and macOS.
 
 <p align="center">
   <a href="docs/screenshots/hash-view.png"><img src="docs/screenshots/hash-view.png" width="48%" alt="Hash tab in dark mode showing generated SHA-256 checksums"></a>

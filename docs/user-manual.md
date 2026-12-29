@@ -1,3 +1,5 @@
+<p align="center"><img src="../assets/logo.png" width="25%" alt="hash-turbo logo: a donkey with a hash-sign monocle"></p>
+
 # hash-turbo User Manual
 
 Use hash-turbo to generate and verify file checksums or clean up existing checksum manifests.
