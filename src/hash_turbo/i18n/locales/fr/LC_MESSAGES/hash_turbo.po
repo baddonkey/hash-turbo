@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hash-turbo 1.0.2\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 12:29+0100\n"
+"POT-Creation-Date: 2026-12-29 12:56+0100\n"
 "PO-Revision-Date: 2026-04-11 13:21+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -45,7 +45,7 @@ msgstr "{} fichier(s) trouvé(s). Hachage…"
 
 #: src/hash_turbo/gui/hash_view_model.py:459
 #: src/hash_turbo/gui/sanitize_view_model.py:227
-#: src/hash_turbo/gui/verify_view_model.py:558
+#: src/hash_turbo/gui/verify_view_model.py:566
 #, python-brace-format
 msgid "Completed in {:.2f}s"
 msgstr "Terminé en {:.2f}s"
@@ -67,7 +67,7 @@ msgstr "Terminé. {} entrées."
 
 #: src/hash_turbo/gui/sanitize_view_model.py:236
 #: src/hash_turbo/gui/sanitize_view_model.py:237
-#: src/hash_turbo/gui/verify_view_model.py:573
+#: src/hash_turbo/gui/verify_view_model.py:581
 #, python-brace-format
 msgid "Error: {}"
 msgstr "Erreur : {}"
@@ -81,83 +81,88 @@ msgstr "Annulé."
 msgid "Error: could not write to {}"
 msgstr "Erreur : impossible d'écrire dans {}"
 
-#: src/hash_turbo/gui/verify_report.py:25
+#: src/hash_turbo/gui/verify_report.py:26
 msgid "hash-turbo verification report"
 msgstr "Rapport de vérification hash-turbo"
 
-#: src/hash_turbo/gui/verify_report.py:26
+#: src/hash_turbo/gui/verify_report.py:27
 #, python-brace-format
 msgid "Date: {}"
 msgstr "Date : {}"
 
-#: src/hash_turbo/gui/verify_report.py:27
+#: src/hash_turbo/gui/verify_report.py:28
 #, python-brace-format
 msgid "Hash file: {}"
 msgstr "Fichier de hachage : {}"
 
-#: src/hash_turbo/gui/verify_report.py:29
+#: src/hash_turbo/gui/verify_report.py:30
 #, python-brace-format
 msgid "Total: {}  Passed: {}  Failed: {}  Missing: {}  New: {}"
 msgstr "Total : {}  Réussi : {}  Échoué : {}  Manquant : {}  Nouveau : {}"
 
-#: src/hash_turbo/gui/verify_report.py:45
+#: src/hash_turbo/gui/verify_report.py:48
 msgid "New files (no hash entry):"
 msgstr "Nouveaux fichiers (sans entrée de hachage) :"
 
-#: src/hash_turbo/gui/verify_report.py:49
+#: src/hash_turbo/gui/verify_report.py:52
 msgid "New-file scan incomplete, could not read:"
 msgstr "Recherche de nouveaux fichiers incomplète, illisible :"
 
-#: src/hash_turbo/gui/verify_view_model.py:293
+#: src/hash_turbo/gui/verify_view_model.py:294
 msgid "Error: could not parse hash entries"
 msgstr "Erreur : impossible d'analyser les entrées de hachage"
 
-#: src/hash_turbo/gui/verify_view_model.py:325
-#: src/hash_turbo/gui/verify_view_model.py:458
+#: src/hash_turbo/gui/verify_view_model.py:326
+#: src/hash_turbo/gui/verify_view_model.py:466
 #, python-brace-format
 msgid "Verifying… {} / {} files"
 msgstr "Vérification… {} / {} fichiers"
 
-#: src/hash_turbo/gui/verify_view_model.py:333
+#: src/hash_turbo/gui/verify_view_model.py:334
 #, python-brace-format
 msgid "Verifying {} hash(es) against {}…"
 msgstr "Vérification de {} hash(es) par rapport à {}…"
 
-#: src/hash_turbo/gui/verify_view_model.py:381
+#: src/hash_turbo/gui/verify_view_model.py:351
+#, python-brace-format
+msgid "Hash file is named after folder \"{}\": new files outside it are ignored"
+msgstr "Le fichier de hachage porte le nom du dossier \"{}\" : les nouveaux fichiers en dehors sont ignorés"
+
+#: src/hash_turbo/gui/verify_view_model.py:389
 #, python-brace-format
 msgid "Cancelled. {} file(s) verified."
 msgstr "Annulé. {} fichier(s) vérifié(s)."
 
-#: src/hash_turbo/gui/verify_view_model.py:445
+#: src/hash_turbo/gui/verify_view_model.py:453
 msgid "Detecting new files…"
 msgstr "Détection des nouveaux fichiers…"
 
-#: src/hash_turbo/gui/verify_view_model.py:453
+#: src/hash_turbo/gui/verify_view_model.py:461
 #, python-brace-format
 msgid "Verified {}/{}. Scanning for new files…"
 msgstr "{}/{} vérifié(s). Recherche de nouveaux fichiers…"
 
-#: src/hash_turbo/gui/verify_view_model.py:460
+#: src/hash_turbo/gui/verify_view_model.py:468
 #, python-brace-format
 msgid "{} passed"
 msgstr "{} réussi(s)"
 
-#: src/hash_turbo/gui/verify_view_model.py:462
+#: src/hash_turbo/gui/verify_view_model.py:470
 #, python-brace-format
 msgid "{} failed"
 msgstr "{} échoué(s)"
 
-#: src/hash_turbo/gui/verify_view_model.py:464
+#: src/hash_turbo/gui/verify_view_model.py:472
 #, python-brace-format
 msgid "{} missing"
 msgstr "{} manquant(s)"
 
-#: src/hash_turbo/gui/verify_view_model.py:549
+#: src/hash_turbo/gui/verify_view_model.py:557
 #, python-brace-format
 msgid "Warning: new-file scan incomplete, {} folder(s) could not be read:"
 msgstr "Avertissement : recherche de nouveaux fichiers incomplète, {} dossier(s) illisible(s) :"
 
-#: src/hash_turbo/gui/verify_view_model.py:560
+#: src/hash_turbo/gui/verify_view_model.py:568
 #, python-brace-format
 msgid "Done. Passed: {}  Failed: {}  Missing: {}  New: {}"
 msgstr "Terminé. Réussi : {}  Échoué : {}  Manquant : {}  Nouveau : {}"
@@ -209,6 +214,10 @@ msgstr "Algorithme"
 #: QML
 msgid "Appearance"
 msgstr "Apparence"
+
+#: QML
+msgid "Applies only if the hash file is named after the folder, e.g. photos.sha256 for photos/"
+msgstr "S'applique uniquement si le fichier de hachage porte le nom du dossier, p. ex. photos.sha256 pour photos/"
 
 #: QML
 msgid "Auto-detected"
@@ -315,6 +324,10 @@ msgid "Hash case:"
 msgstr "Casse du hash :"
 
 #: QML
+msgid "Ignore new files outside the folder"
+msgstr "Ignorer les nouveaux fichiers hors du dossier"
+
+#: QML
 msgid "Input"
 msgstr "Entrée"
 
@@ -343,10 +356,6 @@ msgid "Log"
 msgstr "Journal"
 
 #: QML
-msgid "Look for new files only in the folder the hash file is named after"
-msgstr "Rechercher les nouveaux fichiers uniquement dans le dossier dont le fichier de hachage porte le nom"
-
-#: QML
 msgid "Lowercase"
 msgstr "Minuscules"
 
@@ -361,10 +370,6 @@ msgstr "Normaliser l'espacement"
 #: QML
 msgid "One pattern per line. Prefix with re: for regex."
 msgstr "Un motif par ligne. Préfixe re: pour les expressions régulières."
-
-#: QML
-msgid "Only in matching folder"
-msgstr "Dossier correspondant uniquement"
 
 #: QML
 msgid "Open"
@@ -884,4 +889,10 @@ msgstr "…"
 
 #~ msgid "Accept tabs and multiple spaces between hash and path in GNU format"
 #~ msgstr "Accepter les tabulations et les espaces multiples entre le hash et le chemin au format GNU"
+
+#~ msgid "Look for new files only in the folder the hash file is named after"
+#~ msgstr "Rechercher les nouveaux fichiers uniquement dans le dossier dont le fichier de hachage porte le nom"
+
+#~ msgid "Only in matching folder"
+#~ msgstr "Dossier correspondant uniquement"
 

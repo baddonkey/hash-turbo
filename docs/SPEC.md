@@ -172,9 +172,9 @@ A PySide6 + QML (Qt Quick with Material style) desktop application providing vis
 - Reload button to re-read a previously loaded file from disk
 - Read-only input preview (monospace) showing loaded hash entries (first 200 lines for large files)
 - Custom base directory override for resolving file paths
-- New-file detection covers the whole base directory; for a hash file named after the sibling folder it describes (`photos.sha256` or `photos.sanitized.sha256` for `photos/`), only that folder, unless "Only in matching folder" is unchecked
+- New-file detection covers the whole base directory; for a hash file named after the sibling folder it describes (`photos.sha256` or `photos.sanitized.sha256` for `photos/`), only that folder, unless "Ignore new files outside the folder" is unchecked; the activity log and the report say when this limit is active
 - Entries are found whether the hash file uses `/` or `\`
-- Options: output folder, detect new files, only in matching folder, flexible whitespace, binary mode only
+- Options: output folder, detect new files, ignore new files outside the folder, flexible whitespace, binary mode only
 - Visual pass/fail indicators per file (OK, FAIL, MISSING, NEW)
 - Progress bar with percentage during verification
 - Activity log with summary: passed, failed, missing, new; final line includes elapsed time

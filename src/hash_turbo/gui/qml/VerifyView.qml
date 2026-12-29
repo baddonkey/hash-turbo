@@ -309,13 +309,13 @@ Page {
                             checked: true
                         }
                         CheckBox {
-                            id: matchingFolderCheck
-                            objectName: "matchingFolderCheck"
-                            text: qsTr("Only in matching folder")
+                            id: ignoreOutsideCheck
+                            objectName: "ignoreOutsideCheck"
+                            text: qsTr("Ignore new files outside the folder")
                             checked: true
                             enabled: detectNewCheck.checked && !customBaseCheck.checked
                             ToolTip.visible: hovered
-                            ToolTip.text: qsTr("Look for new files only in the folder the hash file is named after")
+                            ToolTip.text: qsTr("Applies only if the hash file is named after the folder, e.g. photos.sha256 for photos/")
                         }
                         CheckBox {
                             id: flexibleWsCheck
@@ -377,7 +377,7 @@ Page {
                                     detectNewCheck.checked,
                                     flexibleWsCheck.checked,
                                     binaryOnlyCheck.checked,
-                                    matchingFolderCheck.checked
+                                    ignoreOutsideCheck.checked
                                 )
                             }
                         }

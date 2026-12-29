@@ -520,7 +520,7 @@ class TestPathCombinationsStress:
         assert verify_model.missing_count == 0
 
 
-class TestMatchingFolderOnly:
+class TestIgnoreNewFilesOutsideFolder:
     """Limiting the new-file scan to the folder the hash file is named after."""
 
     @pytest.mark.parametrize(
@@ -550,6 +550,8 @@ class TestMatchingFolderOnly:
         target.mkdir()
         (target / "a.txt").write_bytes(b"a")
         (target / "inside.txt").write_bytes(b"new")
+        (target / "sub").mkdir()
+        (target / "sub" / "nested.txt").write_bytes(b"new")
         (tmp_path / "outside.txt").write_bytes(b"new")
         hash_file = tmp_path / hash_name
         content = f"{hashlib.sha256(b'a').hexdigest()} *{folder}/a.txt\n"
@@ -563,6 +565,31 @@ class TestMatchingFolderOnly:
         assert verify_model.passed_count == 1
         assert "inside.txt" in verify_model.resultText
         assert ("outside.txt" not in verify_model.resultText) is limited
+        assert str(Path(folder, "sub", "nested.txt")) in verify_model.resultText
+        hint = f'named after folder "{folder}"'
+        assert (hint in verify_model.logText) is limited
+        assert verify_model.report_path is not None
+        report = verify_model.report_path.read_text(encoding="utf-8")
+        assert (hint in report) is limited
+
+    def test_no_hint_when_new_file_detection_is_off(
+        self, qtbot: QtBot, verify_model: VerifyViewModel, tmp_path: Path,
+    ) -> None:
+        (tmp_path / "photos").mkdir()
+        (tmp_path / "photos" / "a.txt").write_bytes(b"a")
+        content = f"{hashlib.sha256(b'a').hexdigest()} *photos/a.txt\n"
+        hash_file = tmp_path / "photos.sha256"
+        hash_file.write_text(content, encoding="utf-8")
+
+        verify_model.verify(
+            content, str(hash_file), "", False, "", False, True, True, True,
+        )
+        _wait_verify_done(qtbot, verify_model)
+
+        assert "named after folder" not in verify_model.logText
+        assert verify_model.report_path is not None
+        report = verify_model.report_path.read_text(encoding="utf-8")
+        assert "named after folder" not in report
 
     def test_unchecked_checkbox_scans_whole_base_dir(
         self, qtbot: QtBot, qml_app: dict[str, Any], tmp_path: Path,
@@ -576,7 +603,7 @@ class TestMatchingFolderOnly:
         )
         model = qml_app["verify_model"]
         window = qml_app["window"]
-        check = window.findChild(QObject, "matchingFolderCheck")
+        check = window.findChild(QObject, "ignoreOutsideCheck")
         button = window.findChild(QObject, "verifyBtn")
         assert check.property("checked") is True
 

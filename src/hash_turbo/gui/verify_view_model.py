@@ -35,7 +35,7 @@ class VerifyOptions:
     detect_new: bool
     flexible_ws: bool
     binary_only: bool
-    matching_folder_only: bool = True
+    ignore_outside_folder: bool = True
 
 
 class VerifyViewModel(ViewModelBase):
@@ -80,6 +80,7 @@ class VerifyViewModel(ViewModelBase):
         self._failed = 0
         self._missing = 0
         self._last_new_files: list[str] = []
+        self._scan_limit_note = ""
         self._report_path: Path | None = None
         self._output_dir: str = ""
         self._worker: VerifyWorker | None = None
@@ -233,7 +234,7 @@ class VerifyViewModel(ViewModelBase):
         detect_new: bool,
         flexible_ws: bool,
         binary_only: bool,
-        matching_folder_only: bool = True,
+        ignore_outside_folder: bool = True,
     ) -> None:
         """Parse entries and start background verification."""
         effective_content = self._loaded_content if self._loaded_content is not None else content
@@ -247,7 +248,7 @@ class VerifyViewModel(ViewModelBase):
             detect_new=detect_new,
             flexible_ws=flexible_ws,
             binary_only=binary_only,
-            matching_folder_only=matching_folder_only,
+            ignore_outside_folder=ignore_outside_folder,
         )
         self._start_verify(opts)
 
@@ -338,11 +339,18 @@ class VerifyViewModel(ViewModelBase):
 
         new_files_subdir: str | None = None
         if (
-            opts.matching_folder_only
+            opts.ignore_outside_folder
             and opts.hash_file_path
             and not (opts.custom_base and opts.base_dir)
         ):
             new_files_subdir = self._folder_described_by(Path(opts.hash_file_path), entries)
+
+        self._scan_limit_note = ""
+        if opts.detect_new and new_files_subdir:
+            self._scan_limit_note = _(
+                "Hash file is named after folder \"{}\": new files outside it are ignored"
+            ).format(new_files_subdir)
+            self._append_log(self._scan_limit_note)
 
         exclude_paths: list[Path] = []
         if opts.hash_file_path:
@@ -612,6 +620,7 @@ class VerifyViewModel(ViewModelBase):
             missing=missing,
             new_files=new_files,
             scan_errors=scan_errors,
+            scan_limit_note=self._scan_limit_note,
             translate=_,
         )
         try:
